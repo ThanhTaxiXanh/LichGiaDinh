@@ -4,7 +4,7 @@
 2. Ở Artifacts tải `LichGiaDinh-debug` và giải nén. `android-reports` chứa kết quả kiểm thử và lint. Không cài bản từ nguồn khác.
 3. Trên Android 8 trở lên, chạm `LichGiaDinh-debug.apk`. Nếu được hỏi, chỉ bật quyền cài từ nguồn này cho trình quản lý tệp trong lúc cài rồi tắt lại. Mở Lịch Gia Đình khi đang tắt mạng.
 
-Phiên bản nguồn 0.3.0 (3). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.3.0 bổ sung quyền mạng và quyền vị trí theo ngữ cảnh; nâng cấp từ 0.2.0 dùng migration Room 1→2.
+Phiên bản nguồn 0.4.0 (4). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.4.0 bổ sung tab Sự kiện và nâng cấp Room schema 2→3 bằng migration; dữ liệu thời tiết, ngày lễ và sự kiện được giữ lại khi nâng cấp.
 
 ## Bản 0.3.0 (3) đã xác minh trên CI
 

@@ -13,25 +13,32 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import vn.lichgiadinh.calendar.events.Event
+import vn.lichgiadinh.calendar.events.EventRepository
 
 internal data class CalendarUiState(
     val page: CalendarPage? = null,
     val fallback: Boolean = false,
     val saveFailed: Boolean = false,
-    val loadFailed: Boolean = false
+    val loadFailed: Boolean = false,
+    val eventsFailed: Boolean = false
 )
 
 class CalendarViewModel(
     private val repository: CalendarRepository,
-    private val saved: SavedStateHandle
+    private val saved: SavedStateHandle,
+    private val eventRepository: EventRepository
 ) : ViewModel() {
     private val current = MutableStateFlow(CalendarUiState())
     internal val state = current.asStateFlow()
     private var holidays = bundledHolidays
+    private var events: List<Event> = emptyList()
     private fun minute() = LocalDateTime.now(repository.clock).truncatedTo(ChronoUnit.MINUTES)
     private var observed = minute()
     private var selection = observed.toLocalDate().inRange()
@@ -39,6 +46,19 @@ class CalendarViewModel(
     private var write: Job? = null
 
     init {
+        viewModelScope.launch {
+            eventRepository.events
+                .catch { error ->
+                    if (error is CancellationException) throw error
+                    current.update { it.copy(eventsFailed = true) }
+                    emit(emptyList())
+                }
+                .collect { list ->
+                    events = list
+                    current.update { it.copy(eventsFailed = false) }
+                    show()
+                }
+        }
         viewModelScope.launch {
             holidays = try {
                 repository.holidays()
@@ -101,7 +121,7 @@ class CalendarViewModel(
         render = viewModelScope.launch {
             try {
                 val page = withContext(Dispatchers.Default) {
-                    CalendarPage(now.toLocalDate().inRange(), date, holidays, now.toLocalTime())
+                    CalendarPage(now.toLocalDate().inRange(), date, holidays, now.toLocalTime(), events)
                 }
                 current.update { it.copy(page = page, loadFailed = false) }
             } catch (cancelled: CancellationException) {

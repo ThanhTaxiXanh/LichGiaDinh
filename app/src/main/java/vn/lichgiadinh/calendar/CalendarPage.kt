@@ -2,6 +2,9 @@ package vn.lichgiadinh.calendar
 
 import java.time.LocalDate
 import java.time.YearMonth
+import vn.lichgiadinh.calendar.events.Event
+import vn.lichgiadinh.calendar.events.EventEngine
+import vn.lichgiadinh.calendar.events.EventOccurrence
 import vn.lichgiadinh.engine.CanChi
 import vn.lichgiadinh.engine.VietnameseCalendar
 
@@ -14,7 +17,11 @@ internal fun Holiday.matches(solar: LocalDate, moon: vn.lichgiadinh.engine.Lunar
     if (lunar) !moon.leap && moon.month == month && moon.day == day
     else solar.monthValue == month && solar.dayOfMonth == day
 
-internal class DayDetails(val solar: LocalDate, holidays: List<Holiday>) {
+internal class DayDetails(
+    val solar: LocalDate,
+    holidays: List<Holiday>,
+    events: List<Event> = emptyList()
+) {
     val lunar = VietnameseCalendar.solarToLunar(solar)
     val lunarMonth = VietnameseCalendar.lunarMonth(lunar.year, lunar.month, lunar.leap)
     val weekday = listOf("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật")[solar.dayOfWeek.value - 1]
@@ -28,7 +35,9 @@ internal class DayDetails(val solar: LocalDate, holidays: List<Holiday>) {
         else -> null
     }
     val occasions = holidays.filter { it.matches(solar, lunar) }.map { it.title }
-    val labels = listOfNotNull(moon) + occasions
+    val eventOccurrences = events.mapNotNull { EventEngine.occurrenceOn(it, solar) }
+    val eventTitles = eventOccurrences.map { it.event.title }
+    val labels = listOfNotNull(moon) + occasions + eventTitles
     val description = (listOf(solarTitle, "Âm lịch: $lunarTitle") + labels).joinToString(", ")
 }
 
@@ -36,13 +45,15 @@ internal class CalendarPage(
     val today: LocalDate,
     val selected: LocalDate,
     holidays: List<Holiday>,
-    clockTime: java.time.LocalTime = java.time.LocalTime.NOON
+    clockTime: java.time.LocalTime = java.time.LocalTime.NOON,
+    events: List<Event> = emptyList()
 ) {
     val almanac = Almanac(selected, today.atTime(clockTime), holidays)
     val month = YearMonth.from(selected)
     private val offset = month.atDay(1).dayOfWeek.value - 1
-    private val days = List(month.lengthOfMonth()) { DayDetails(month.atDay(it + 1), holidays) }
+    private val days = List(month.lengthOfMonth()) { DayDetails(month.atDay(it + 1), holidays, events) }
     val details = days[selected.dayOfMonth - 1]
+    val upcomingEvents: List<EventOccurrence> = EventEngine.upcomingEvents(events, selected, 3)
     val weeks = List((offset + days.size + 6) / 7) { row ->
         List(7) { column -> days.getOrNull(7 * row + column - offset) }
     }

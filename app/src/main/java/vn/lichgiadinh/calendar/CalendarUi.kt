@@ -10,9 +10,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +33,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import java.time.LocalDate
 import kotlinx.coroutines.launch
+import vn.lichgiadinh.calendar.events.EventActions
+import vn.lichgiadinh.calendar.events.EventViewModel
+import vn.lichgiadinh.calendar.events.EventsScreen
+import vn.lichgiadinh.calendar.events.UpcomingEventsSection
 import vn.lichgiadinh.calendar.weather.WeatherGlyph
 import vn.lichgiadinh.calendar.weather.WeatherScreen
 import vn.lichgiadinh.calendar.weather.WeatherSummaryCard
@@ -38,9 +44,35 @@ import vn.lichgiadinh.calendar.weather.WeatherUiState
 import vn.lichgiadinh.calendar.weather.WeatherViewModel
 
 @Composable
-fun CalendarApp(model: CalendarViewModel, weatherModel: WeatherViewModel) {
+fun CalendarApp(
+    model: CalendarViewModel,
+    weatherModel: WeatherViewModel,
+    eventModel: EventViewModel
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val weather by weatherModel.state.collectAsStateWithLifecycle()
+    val events by eventModel.state.collectAsStateWithLifecycle()
+    val eventActions = remember(eventModel) {
+        EventActions(
+            onAdd = eventModel::openNew,
+            onSelectTab = eventModel::selectTab,
+            onOpenDetail = eventModel::openDetail,
+            onCloseDetail = eventModel::closeDetail,
+            onEdit = eventModel::openEdit,
+            onDelete = eventModel::delete,
+            onCloseEditor = eventModel::closeEditor,
+            onTitle = eventModel::setTitle,
+            onNote = eventModel::setNote,
+            onCalendar = eventModel::setCalendar,
+            onYear = eventModel::setYear,
+            onMonth = eventModel::setMonth,
+            onDay = eventModel::setDay,
+            onLeap = eventModel::setLeap,
+            onRepeat = eventModel::setRepeat,
+            onUseToday = eventModel::useToday,
+            onSave = eventModel::save
+        )
+    }
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "today"
@@ -79,6 +111,12 @@ fun CalendarApp(model: CalendarViewModel, weatherModel: WeatherViewModel) {
                                 { WeatherGlyph(2, true, 24.dp) },
                                 label = { Text("Thời tiết") }
                             )
+                            NavigationRailItem(
+                                route == "events",
+                                { switch("events") },
+                                { Icon(Icons.Default.List, null) },
+                                label = { Text("Sự kiện") }
+                            )
                         }
                     }
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -112,12 +150,19 @@ fun CalendarApp(model: CalendarViewModel, weatherModel: WeatherViewModel) {
                                             weatherModel::locationDenied
                                         )
                                     }
+                                    composable("events") {
+                                        EventsScreen(events, eventActions)
+                                    }
                                 }
                             }
                         }
-                        if (state.fallback || state.saveFailed) {
+                        if (state.fallback || state.saveFailed || state.eventsFailed) {
                             Text(
-                                if (state.fallback) "Đang dùng danh mục ngày lễ đóng gói." else "Chưa lưu được ngày chọn trên máy.",
+                                when {
+                                    state.fallback -> "Đang dùng danh mục ngày lễ đóng gói."
+                                    state.saveFailed -> "Chưa lưu được ngày chọn trên máy."
+                                    else -> "Chưa đọc được sự kiện cá nhân trên máy."
+                                },
                                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp)
                             )
                         }
@@ -140,6 +185,12 @@ fun CalendarApp(model: CalendarViewModel, weatherModel: WeatherViewModel) {
                                     { switch("weather") },
                                     { WeatherGlyph(2, true, 24.dp) },
                                     label = { Text("Thời tiết") }
+                                )
+                                NavigationBarItem(
+                                    route == "events",
+                                    { switch("events") },
+                                    { Icon(Icons.Default.List, null) },
+                                    label = { Text("Sự kiện") }
                                 )
                             }
                         }
@@ -187,6 +238,16 @@ private fun CalendarScreen(
         if (!month) WeatherSummaryCard(weather, openWeather)
         if (!month) HourSchedule(page.almanac)
         Details(page.details, month, if (month) null else page.almanac)
+        if (!month) {
+            UpcomingEventsSection(
+                page.upcomingEvents,
+                from = page.selected,
+                live = page.selected == page.today
+            ) { date ->
+                select(date)
+                scope.launch { scroll.scrollTo(0) }
+            }
+        }
         if (!month) OccasionList(page.almanac) { date ->
             select(date)
             scope.launch { scroll.scrollTo(0) }
@@ -243,7 +304,7 @@ private fun Details(day: DayDetails, month: Boolean, almanac: Almanac?) {
         }
         if (day.labels.isNotEmpty()) {
             day.labels.forEach { Text(it, color = colors.primary, style = MaterialTheme.typography.titleMedium) }
-        } else if (month) Text("Không có ngày lễ trong danh mục.", color = colors.onSurfaceVariant)
+        } else if (month) Text("Không có ngày lễ hoặc sự kiện trong ngày.", color = colors.onSurfaceVariant)
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(if (almanac == null) "Can Chi" else "Can Chi và tiết khí", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })

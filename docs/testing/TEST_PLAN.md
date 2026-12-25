@@ -34,3 +34,13 @@ Kiểm thử JVM không gọi mạng ngoài:
 - `WeatherUiTest` (Robolectric + Compose UI test): trạng thái trống không có số liệu giả; snapshot cache hiển thị đủ địa điểm, nhiệt độ, cảm giác, cao/thấp, ẩm, gió, UV, AQI, thời điểm, ngoại tuyến, dự báo giờ/ngày và ghi công; nút làm mới và tìm gửi đúng sự kiện; lỗi có cache hiện Thử lại và giữ dữ liệu; thẻ Hôm nay hiển thị tóm tắt, nhãn ngoại tuyến và mở tab Thời tiết; thẻ trống hướng dẫn bắt đầu.
 
 Chưa kiểm thử: gọi API thật trên thiết bị, xin quyền GPS thực, Geocoder thực, cài đặt nâng cấp từ schema 1 lên schema 2 trên máy thật, trải nghiệm xoay màn hình/chữ lớn trong tab Thời tiết. Các mục này cần kiểm thử giả lập hoặc thiết bị ở mốc kiểm thử thiết bị.
+
+
+## Sự kiện âm dương — 0.4
+
+- `EventEngineTest`: sự kiện dương không lặp, bắt đầu xa trong tương lai, hằng ngày/tuần, hằng tháng ngày 31 dùng cuối tháng, hằng năm 29/02 dùng 28/02 năm thường và 29/02 năm nhuận; kiểm tra biểu mẫu tên trống, ngày dương 31/02, ngày âm 30 trong tháng 29 ngày, tháng nhuận không tồn tại, Tết 2025 là 29/01/2025; sự kiện âm hằng năm khớp ngày chuyển đổi qua các năm 2024–2030; tháng nhuận gốc 2025/6 rơi về tháng thường cùng số ở năm không có tháng nhuận 6; ngày 30 âm rơi về ngày 29 ở tháng thiếu; hằng tháng âm đi qua tháng thiếu; hằng ngày/tuần âm neo theo ngày dương gốc; sắp xếp/giới hạn sự kiện sắp tới; biên 2100 và năm ngoài phạm vi.
+- `EventRoomTest` (Robolectric): tạo sự kiện âm qua `EventRepository`, đóng database, mở lại cùng tệp và xác nhận dữ liệu còn nguyên; sửa giữ id; luồng `events` phản ánh bản sửa; xóa sạch.
+- `EventCalendarPageTest`: sự kiện âm cá nhân xuất hiện trong chi tiết ngày, lưới tháng và mục Sự kiện của bạn trên Hôm nay; chỉ sự kiện tương lai được đưa vào mục Hôm nay.
+- `EventsUiTest` (Robolectric + Compose): trạng thái trống và nút thêm; danh sách Sắp tới hiển thị lần kế tiếp và mở chi tiết; chi tiết Đã qua hiển thị ngày gốc, ghi chú, nút Sửa, hộp thoại xác nhận Xóa; biểu mẫu hiển thị lỗi, xem trước ngày dương, tháng nhuận và chuyển sự kiện nhập liệu/lưu/hủy; mục Sự kiện của bạn hiển thị đếm ngược và chọn ngày.
+
+Chưa kiểm thử: nâng cấp Room schema 2→3 trên máy thật, nhập liệu bàn phím số thực tế, xoay màn hình/chữ lớn trong tab Sự kiện, thông báo nhắc sự kiện (mốc sau).

@@ -35,3 +35,12 @@ Vị trí: `LocationProvider` tách giao diện khỏi Android; `AndroidLocation
 - API miễn phí chỉ dành cho mục đích phi thương mại, giới hạn 10.000 lệnh/ngày, 5.000 lệnh/giờ và 600 lệnh/phút; dữ liệu theo CC BY 4.0.
 - Ứng dụng có quảng cáo, gói trả phí hoặc là sản phẩm thương mại được xem là sử dụng thương mại; khi đó cần đăng ký gói trả phí của Open-Meteo, dùng máy chủ `customer-api.open-meteo.com` và API key. Bản 0.3 đang dùng endpoint miễn phí không khóa, vì vậy chưa được xác nhận đủ điều kiện thương mại cho đến khi có gói trả phí.
 - Giao diện ghi công Open-Meteo (CC BY 4.0) và Open-Meteo / CAMS ENSEMBLE cho chất lượng không khí. Tọa độ địa điểm được gửi tới Open-Meteo khi tìm, định vị hoặc làm mới; không gửi ngày sinh hay dữ liệu lịch.
+
+
+## Sự kiện — 0.4
+
+`events/EventModels.kt` tách hoàn toàn khỏi Android: `Event`, `EventFormInput`, `EventValidation`, `EventOccurrence` và `EventEngine`. `EventEngine.validateForm` kiểm tra tên, ngày dương theo `YearMonth`, ngày âm theo `VietnameseCalendar.lunarMonth`, tháng nhuận theo `leapMonth` và phạm vi 1900–2100; không tự chuẩn hóa ngày gốc không tồn tại. `EventEngine.occurrenceOn(event, date)` quyết định một sự kiện có xuất hiện trong ngày dương cụ thể và trả về danh sách điều chỉnh (`SOLAR_SHORT_MONTH`, `LUNAR_SHORT_MONTH`, `LUNAR_NO_LEAP_MONTH`). `nextOccurrence` tìm lần kế tiếp trong tối đa 400 ngày cho sự kiện lặp đã bắt đầu, hoặc trả ngày gốc nếu còn ở tương lai; `upcomingEvents` sắp xếp theo ngày rồi id và giới hạn số dòng.
+
+`EventRepository` bọc `EventDao` Room: luồng `events` phát danh sách sau mỗi thay đổi; lưu dùng insert cho id 0 và update cho id có sẵn; xóa theo id; kiểm tra ngày gốc hợp lệ trước khi ghi. `EventViewModel` quản lý tab Sắp tới/Đã qua, danh sách, chi tiết, biểu mẫu thêm/sửa, chuyển đổi Dương↔Âm khi đổi loại lịch, kiểm tra hợp lệ và trạng thái lưu/xóa. Quy tắc phân loại: sự kiện lặp luôn ở Sắp tới theo lần kế tiếp; Đã qua chỉ chứa sự kiện không lặp có ngày gốc trước hôm nay. Quy tắc điều chỉnh ngày được ghi trong FEATURES và hiển thị ở biểu mẫu, chi tiết và danh sách khi lần xuất hiện bị điều chỉnh.
+
+`CalendarViewModel` thu cùng luồng `EventRepository.events` và truyền danh sách sự kiện vào `CalendarPage`; trang tháng đánh dấu ngày có sự kiện bằng hình thoi, chi tiết ngày liệt kê tên sự kiện, Hôm nay hiển thị mục Sự kiện của bạn với lần kế tiếp gần nhất. Khi luồng sự kiện lỗi, lịch vẫn dùng lịch và ngày lễ, kèm thông báo chưa đọc được sự kiện. Không có đồng bộ mạng hay tài khoản.

@@ -20,6 +20,8 @@ import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
+import vn.lichgiadinh.calendar.events.EventDao
+import vn.lichgiadinh.calendar.events.EventEntity
 import vn.lichgiadinh.calendar.weather.WeatherCacheEntity
 import vn.lichgiadinh.calendar.weather.WeatherDao
 import vn.lichgiadinh.calendar.weather.WeatherDayEntity
@@ -50,13 +52,15 @@ interface HolidayDao {
         Holiday::class,
         WeatherCacheEntity::class,
         WeatherDayEntity::class,
-        WeatherHourEntity::class
+        WeatherHourEntity::class,
+        EventEntity::class
     ],
-    version = 2
+    version = 3
 )
 abstract class CalendarDatabase : RoomDatabase() {
     abstract fun holidays(): HolidayDao
     abstract fun weather(): WeatherDao
+    abstract fun events(): EventDao
 }
 
 val MIGRATION_1_2: Migration = object : Migration(1, 2) {
@@ -78,6 +82,17 @@ val MIGRATION_1_2: Migration = object : Migration(1, 2) {
             "CREATE TABLE IF NOT EXISTS `weather_hours` (`cacheId` INTEGER NOT NULL, `time` TEXT NOT NULL, " +
                 "`temperature` REAL NOT NULL, `weatherCode` INTEGER NOT NULL, " +
                 "`precipitationProbability` INTEGER, `uvIndex` REAL, PRIMARY KEY(`cacheId`, `time`))"
+        )
+    }
+}
+
+val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `events` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`title` TEXT NOT NULL, `note` TEXT NOT NULL, `lunar` INTEGER NOT NULL, " +
+                "`year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `day` INTEGER NOT NULL, " +
+                "`leap` INTEGER NOT NULL, `repeatRule` TEXT NOT NULL)"
         )
     }
 }

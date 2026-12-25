@@ -21,3 +21,14 @@ Thêm tab Thời tiết và thẻ Thời tiết ngay dưới thẻ ngày trên H
 Thời tiết lấy từ Open-Meteo Weather API; AQI (US AQI) lấy từ Open-Meteo Air Quality API. Hiển thị địa điểm, nhiệt độ, cảm giác như, trạng thái theo mã WMO, nhiệt độ cao/thấp, độ ẩm, gió, UV hiện tại, AQI và mức phân loại, dự báo theo giờ và nhiều ngày. Không tự bịa số liệu khi API thiếu trường: trường thiếu hiển thị dấu gạch, AQI thiếu hiển thị chưa có dữ liệu. Nếu AQI lỗi, thời tiết vẫn được hiển thị và lưu. Làm mới thủ công bằng nút Làm mới. Thời điểm cập nhật tính theo UTC+7; dự báo dùng giờ địa phương của địa điểm do API trả về.
 
 Cache Room lưu một ảnh chụp gần nhất gồm địa điểm, tọa độ, thời điểm lấy, múi giờ, hiện tại, dự báo ngày và giờ. Khi mất mạng, ứng dụng hiển thị bản lưu kèm nhãn ngoại tuyến và thời điểm cập nhật; khi chưa có cache, hiển thị trạng thái trống, không có dữ liệu giả. Lỗi mạng được thử lại tối đa một lần sau lỗi kết nối hoặc HTTP 429/5xx; lỗi 4xx không thử lại; mỗi yêu cầu có timeout kết nối, đọc và tổng thời gian giới hạn.
+
+
+## Sự kiện âm dương — 0.4
+
+Thêm tab Sự kiện với danh sách Sắp tới và Đã qua, xem chi tiết, thêm, sửa, xóa có xác nhận, ghi chú và chọn ngày dương hoặc âm. Sự kiện lưu Room gồm tên, ghi chú, loại lịch, ngày/tháng/năm gốc, cờ tháng nhuận và kiểu lặp; sự kiện âm giữ nguyên ngày âm gốc và cờ nhuận, mỗi lần tính lại ngày dương. Không lặp, hằng ngày, hằng tuần, hằng tháng, hằng năm. Ngày gốc phải tồn tại khi tạo: kiểm tra ngày dương theo độ dài tháng, ngày âm theo độ dài tháng âm và tháng nhuận có thật trong năm âm; phạm vi 1900–2100.
+
+Quy tắc lặp và điều chỉnh được hiển thị trong biểu mẫu, chi tiết sự kiện và ghi chú trên lần xuất hiện:
+
+- Dương lịch: hằng ngày cộng 1 ngày từ ngày gốc; hằng tuần cộng 7 ngày; hằng tháng lặp cùng ngày, nếu tháng thiếu ngày thì dùng ngày cuối tháng; hằng năm lặp cùng tháng/ngày, nếu ngày không tồn tại (29/02 năm không nhuận) thì dùng ngày cuối tháng.
+- Âm lịch: không lặp theo đúng ngày gốc; hằng ngày/hằng tuần tính theo ngày dương của ngày âm gốc cộng 1/7 ngày; hằng tháng lặp theo từng tháng âm kể từ tháng gốc, nếu tháng chỉ có 29 ngày mà ngày gốc là 30 thì dùng ngày 29; hằng năm lặp theo năm âm, nếu tháng gốc là tháng nhuận mà năm đó không có tháng nhuận cùng số thì dùng tháng thường cùng số, và nếu tháng thiếu ngày thì dùng ngày cuối tháng.
+- Sự kiện lặp lại luôn nằm ở Sắp tới với lần kế tiếp gần nhất; Đã qua chứa sự kiện không lặp đã qua ngày. Sự kiện cá nhân xuất hiện trên Hôm nay và Lịch: đánh dấu ngày trong lưới tháng, liệt kê tên trong chi tiết ngày và mục Sự kiện của bạn trên Hôm nay. Mọi thay đổi trong tab Sự kiện được phản ánh ngay sang Hôm nay và Lịch nhờ cùng nguồn Room.

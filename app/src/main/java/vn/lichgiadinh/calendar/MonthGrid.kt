@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -67,14 +68,24 @@ internal fun MonthGrid(page: CalendarPage, select: (LocalDate) -> Unit) {
         }
         Text("Số nhỏ: ngày âm  ·  Viền: hôm nay", style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 16.dp), color = colors.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            listOf("Mùng 1", "Rằm", "Ngày lễ").forEachIndexed { index, label ->
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Mark(index, if (index == 2) colors.error else colors.primary)
-                    Text(label, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                LegendMark("Mùng 1", 0, colors.primary)
+                LegendMark("Rằm", 1, colors.primary)
+            }
+            Row(Modifier.fillMaxWidth()) {
+                LegendMark("Ngày lễ", 2, colors.error)
+                LegendMark("Sự kiện", 3, colors.onSurfaceVariant)
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.LegendMark(label: String, kind: Int, color: Color) {
+    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Mark(kind, color)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -105,6 +116,9 @@ private fun DayCell(day: DayDetails, chosen: Boolean, today: Boolean, select: (L
         Row(Modifier.height(10.dp)) {
             if (day.moon != null) Mark(if (day.lunar.day == 1) 0 else 1, moonColor)
             if (day.occasions.isNotEmpty()) Mark(2, if (chosen) colors.onPrimary else colors.error)
+            if (day.eventOccurrences.isNotEmpty()) {
+                Mark(3, if (chosen) colors.onPrimary else colors.onSurfaceVariant)
+            }
         }
     }
 }
@@ -115,7 +129,17 @@ private fun Mark(kind: Int, color: Color) {
         when (kind) {
             0 -> drawCircle(color, 3.dp.toPx(), style = Stroke(1.4.dp.toPx()))
             1 -> drawCircle(color, 3.dp.toPx())
-            else -> drawLine(color, Offset(3.dp.toPx(), center.y), Offset(11.dp.toPx(), center.y), 3.dp.toPx())
+            2 -> drawLine(color, Offset(3.dp.toPx(), center.y), Offset(11.dp.toPx(), center.y), 3.dp.toPx())
+            else -> {
+                val path = Path().apply {
+                    moveTo(center.x, 1.dp.toPx())
+                    lineTo(12.dp.toPx(), center.y)
+                    lineTo(center.x, 9.dp.toPx())
+                    lineTo(2.dp.toPx(), center.y)
+                    close()
+                }
+                drawPath(path, color)
+            }
         }
     }
 }
