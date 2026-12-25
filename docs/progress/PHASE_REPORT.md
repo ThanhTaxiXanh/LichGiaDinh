@@ -118,3 +118,22 @@ Giới hạn: các ca giao diện chạy bằng Robolectric trên JVM, không ph
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51755428872/artifacts/17836354727): ZIP 70.266 byte.
 
 Giới hạn: kiểm thử giao diện và Room chạy bằng Robolectric trên JVM, không phải emulator hay máy thật. Chưa kiểm thử nâng cấp schema 2→3 trên điện thoại thật, bàn phím số thực tế, xoay màn hình/chữ lớn trong tab Sự kiện hoặc thiết bị thật. Chưa triển khai thông báo nhắc sự kiện (mốc sau). CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
+
+
+
+## Mốc nhắc lịch — 0.5.0 (5)
+
+Đã thêm lựa chọn nhắc cho từng sự kiện (Không nhắc, Đúng ngày, Trước 1/2/3 ngày, Tùy chỉnh 1–30 ngày), giờ nhắc mặc định 08:00 và ba công tắc Nhắc mùng 1, Nhắc ngày rằm, Nhắc giao thừa trong tab Cài đặt (nhóm Thông báo; các nhóm cài đặt khác thuộc mốc sau). Giao thừa được tính là ngày cuối cùng của năm âm lịch, không đoán theo ngày 30; tháng nhuận vẫn có nhắc mùng 1/rằm. Mỗi sự kiện/dịp chỉ lập một nhắc kế tiếp tại giờ đã chọn; sự kiện lặp bỏ qua lần đã qua giờ nhắc, sự kiện không lặp đã qua thì không nhắc.
+
+Đã thêm `notifications/ReminderModels.kt`, `ReminderPreferences.kt`, `ReminderScheduler.kt`, `ReminderReceiver.kt`, `settings/SettingsViewModel.kt`, `settings/SettingsUi.kt` và biểu tượng thông báo. Bộ lập lịch dùng AlarmManager với `setExactAndAllowWhileIdle` nếu có quyền báo thức chính xác, lùi về `setAndAllowWhileIdle` nếu thiếu quyền hoặc Android cũ. Khóa nhắc ổn định (`event:<id>`, `occasion:*`) được lưu trong DataStore `reminders`; mỗi lần lập lại sẽ hủy khóa cũ trước khi lập khóa mới nên không trùng hoặc sót nhắc khi sửa/xóa sự kiện, đổi giờ hay tắt công tắc. `ReminderReceiver` đăng thông báo qua kênh Nhắc lịch khi có quyền, bỏ qua an toàn khi bị từ chối quyền và lập lần kế tiếp; `BootReceiver` nhận khởi động lại, đổi giờ/múi giờ, cập nhật gói và khôi phục từ Room. Mở ứng dụng cũng lập lại lịch. Quyền thông báo và báo thức chính xác chỉ được xin từ Cài đặt theo thao tác người dùng, kèm giải thích giới hạn Android 12+/tối ưu pin. Room nâng schema 3→4 bằng `MIGRATION_3_4` thêm cột `reminderDaysBefore` nullable, giữ dữ liệu cũ.
+
+Đã thêm 20 kiểm thử app (10 quy tắc lập lịch, 3 scheduler Room/khôi phục/chống trùng, 2 quyền thông báo, 3 Cài đặt, 1 biểu mẫu sự kiện, 1 kiểm tra nhắc), nâng tổng lên 72 kiểm thử app và 9 engine.
+
+### Android CI #12 — 0.5.0 (5), đạt
+
+[Job 160015933303](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850/job/160015933303) của commit `e74218d` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine` và 72 ca `app` (81 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/version 0.5.0 (5)/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850/artifacts/17839096429): ZIP 11.116.323 byte chứa `LichGiaDinh-debug.apk` 11.608.874 byte; SHA-256 APK `cbd787c38cfb5242e12932ee302126e9e96af9b260d911e67d707baedfbf86f7`; SHA-256 ZIP `2eb0eabbb43ece1c0b5873ba64d0735dee10c0e47bffed1c60d23d7cb9ebf063`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850/artifacts/17839053007): ZIP 87.000 byte.
+
+Giới hạn: kiểm thử chạy bằng Robolectric/JVM, chưa kiểm thử trên điện thoại thật các hộp thoại quyền thông báo Android 13+, quyền báo thức chính xác Android 12+, khởi động lại thiết bị, đổi giờ/múi giờ, tối ưu pin theo hãng, thời điểm thông báo thực tế hay nâng cấp Room schema 3→4. Chưa có giao diện cài đặt giao diện/lịch (mốc sau). CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
