@@ -34,7 +34,19 @@ jobs:
         run: bash gradlew :app:compileDebugKotlin --stacktrace
       - name: Unit tests
         run: |
-          bash gradlew :calendar-engine:test :astrology-engine:test :app:testDebugUnitTest --continue --console=plain
+          set -uo pipefail
+          attempt=1
+          while true; do
+            if bash gradlew :calendar-engine:test :astrology-engine:test :app:testDebugUnitTest --continue --console=plain; then
+              break
+            fi
+            if [ "$attempt" -ge 3 ]; then
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            echo "Unit tests failed; retrying ($attempt/3) after transient download errors"
+            sleep 10
+          done
           python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
           for module in ('calendar-engine', 'astrology-engine', 'app'):
