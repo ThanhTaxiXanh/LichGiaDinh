@@ -15,7 +15,7 @@ object PrayerEngine {
     private val knownPlaceholders = setOf(
         "lunarDate", "solarDate", "canChiYear", "identity", "hostName", "address"
     )
-    private val placeholderRegex = Regex("\\{\\{([a-zA-Z]+)}}")
+    private val placeholderRegex = Regex("\\{\\{([a-zA-Z]+)\\}\\}")
 
     private val occasionPriority = listOf(
         PrayerOccasion.GIAO_THUA,

@@ -9,4 +9,5 @@ jobs:
   verify:
     uses: ./.github/workflows/android-build.yml
   instrumented:
+    needs: verify
     uses: ./.github/workflows/android-instrumented-tests.yml
