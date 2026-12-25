@@ -11,9 +11,12 @@ import vn.lichgiadinh.calendar.notifications.ReminderScheduler
 import vn.lichgiadinh.calendar.notifications.ReminderSettingsStore
 import vn.lichgiadinh.calendar.notifications.reminderDataStore
 import vn.lichgiadinh.calendar.settings.AppSettingsStore
+import vn.lichgiadinh.calendar.settings.BirthProfileStore
 import vn.lichgiadinh.calendar.settings.DataStoreAppSettings
+import vn.lichgiadinh.calendar.settings.DataStoreBirthProfile
 import vn.lichgiadinh.calendar.settings.ZoneAwareClock
 import vn.lichgiadinh.calendar.settings.appSettingsDataStore
+import vn.lichgiadinh.calendar.settings.birthDataStore
 import vn.lichgiadinh.calendar.weather.AndroidLocationProvider
 import vn.lichgiadinh.calendar.weather.LocationProvider
 import vn.lichgiadinh.calendar.weather.OpenMeteoRemote
@@ -37,6 +40,10 @@ class CalendarApplication : Application() {
 
     val appSettingsStore: AppSettingsStore by lazy {
         DataStoreAppSettings(appSettingsDataStore)
+    }
+
+    val birthProfileStore: BirthProfileStore by lazy {
+        DataStoreBirthProfile(birthDataStore)
     }
 
     val reminderSettingsStore: ReminderSettingsStore by lazy {

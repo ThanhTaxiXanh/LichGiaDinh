@@ -97,7 +97,9 @@ fun CalendarApp(
             onWeekStart = settingsModel::setWeekStart,
             onTimezone = settingsModel::setTimezone,
             onLanguage = settingsModel::setLanguage,
-            onStartTab = settingsModel::setStartTab
+            onStartTab = settingsModel::setStartTab,
+            onSaveSolarBirth = settingsModel::saveSolarBirth,
+            onSaveLunarBirthYear = settingsModel::saveLunarBirthYear
         )
     }
     val nav = rememberNavController()

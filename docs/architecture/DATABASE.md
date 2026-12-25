@@ -22,3 +22,7 @@ DataStore riêng `reminders` lưu `time_minutes` (Int, mặc định 480 = 08:00
 ## Cài đặt giao diện và lịch — DataStore `settings`
 
 DataStore riêng `settings` lưu các khóa chuỗi: `palette` (mặc định `XANH_NGOC`), `theme_mode` (`SYSTEM`), `lunar_month_style` (`NUMBER`), `week_start` (`MONDAY`), `timezone` (`VIETNAM` = Asia/Ho_Chi_Minh UTC+7), `language` (`VIETNAMESE`), `start_tab` (`TODAY`). Giá trị thiếu hoặc tên enum hỏng được đọc an toàn về mặc định, không làm hỏng ứng dụng. Room schema vẫn là 4; không cần migration mới cho các cấu hình này. Dữ liệu khôi phục sau khi tiến trình bị dừng nhờ đọc lại DataStore; có kiểm thử ghi rồi mở DataStore mới trên cùng tệp bằng Robolectric.
+
+## Hồ sơ tuổi — DataStore `birth`
+
+DataStore riêng `birth` lưu `birth_kind` (`solar` hoặc `lunar`), `birth_solar_epoch_day` (Long) hoặc `birth_lunar_year` (Int). Lưu ngày dương xóa khóa năm âm và ngược lại. Không lưu dữ liệu suy diễn như Can Chi/nạp âm; các giá trị này tính lại từ module `astrology-engine` theo ngày hiện tại và múi giờ đã chọn. Không có dữ liệu ngày sinh gửi ra mạng hay sao lưu đám mây.

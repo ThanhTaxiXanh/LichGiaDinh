@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
                     app.reminderSettingsStore,
                     app.reminderScheduler,
                     app.appSettingsStore,
+                    app.birthProfileStore,
                     app.clock
                 )
             }

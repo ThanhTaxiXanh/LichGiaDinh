@@ -64,3 +64,12 @@ Chưa kiểm thử trên thiết bị thật: hộp thoại quyền thông báo 
 - `SettingsUiTest` bổ sung: bấm từng bảng màu/chế độ/kiểu tháng/đầu tuần/múi giờ/ngôn ngữ/tab mở đầu gửi đúng callback; thông tin phiên bản, nhà phát triển hiển thị; mở hộp thoại Chính sách riêng tư và Giấy phép thư viện, đọc nội dung rồi đóng; đặt `LocalAppLanguage = ENGLISH` và phóng chữ 2x vẫn render tiêu đề Settings/Notifications/Appearance/Calendar settings/About.
 
 Chưa kiểm thử trên thiết bị thật: đổi màu và chữ lớn trong toàn bộ năm tab, xoay màn hình thật, khôi phục cấu hình sau khi Android dừng tiến trình, hành vi hệ thống khi đổi múi giờ thiết bị, nội dung tiếng Anh ngoài điều hướng/Cài đặt (bản 0.6 chưa dịch toàn bộ lịch/thời tiết/sự kiện).
+
+
+## Tuổi và ngũ hành — 0.7
+
+- `AstrologyTest` (JVM, `astrology-engine`, không gọi mạng): sinh dương sát Tết 2025 (28/01 thuộc năm âm 2024 Giáp Thìn, 29/01 thuộc 2025 Ất Tỵ; tuổi dương 0, tuổi mụ tăng từ 1 lên 2); tách biệt tuổi dương (đủ năm theo ngày dương, tăng sau sinh nhật) và tuổi mụ (theo năm âm, tăng từ Tết); nhập năm sinh âm 1990 tính tuổi mụ trực tiếp và đánh dấu tuổi dương là ước tính; Can Chi, con giáp Việt (Mèo), ngũ hành và tên nạp âm khớp các năm đã biết 1984, 2023, 2025, 2026; tam hợp, lục hợp, tương xung theo bảng 12 chi (ví dụ Tý và Tỵ); đủ 12 chi có đối tác phân biệt và không trùng chính mình; từ chối ngày sinh tương lai, trước 1900, năm âm ngoài 1900..năm âm hiện tại; giữ ngày sinh âm cho hiển thị khi nhập ngày dương.
+- `BirthProfileStoreTest` (Robolectric + DataStore tệp thật): lưu ngày sinh dương, đóng và mở lại instance mới trên cùng tệp để khôi phục; lưu năm sinh âm, đóng/mở lại và khôi phục.
+- `SettingsUiTest` bổ sung: thẻ Tuổi của bạn hiển thị kết quả đúng cho ngày sinh dương 29/01/2025 (tuổi dương 1, tuổi mụ 2, Can Chi Ất Tỵ, con giáp Rắn, Hỏa (Phú Đăng Hỏa), tam hợp Dậu/Sửu, lục hợp Thân, tương xung Hợi, ngày sinh dương); bấm Lưu ngày sinh gửi đúng ngày; chuyển sang Năm sinh âm, nhập 1990 và gửi đúng giá trị.
+
+Chưa kiểm thử trên thiết bị thật: hộp thoại chọn ngày Material3, bàn phím số thực tế, lưu/xoay màn hình khi hộp thoại mở, thay đổi ngày hiện tại qua Tết khi ứng dụng mở, và xác nhận không có gói tin mạng từ thông tin tuổi bằng cách bắt gói trên thiết bị.

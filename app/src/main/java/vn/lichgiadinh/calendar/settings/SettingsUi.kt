@@ -35,7 +35,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import vn.lichgiadinh.astrology.BirthInput
+import vn.lichgiadinh.astrology.BirthReading
 import vn.lichgiadinh.calendar.AppPalette
 import vn.lichgiadinh.calendar.AppThemeMode
 import vn.lichgiadinh.calendar.notifications.canScheduleExactAlarms
@@ -53,7 +60,9 @@ data class SettingsActions(
     val onWeekStart: (WeekStart) -> Unit = {},
     val onTimezone: (CalendarTimezone) -> Unit = {},
     val onLanguage: (AppLanguage) -> Unit = {},
-    val onStartTab: (StartTab) -> Unit = {}
+    val onStartTab: (StartTab) -> Unit = {},
+    val onSaveSolarBirth: (LocalDate) -> Unit = {},
+    val onSaveLunarBirthYear: (String) -> Unit = {}
 )
 
 internal fun parseReminderTime(hour: String, minute: String): Pair<Int, Int>? {
@@ -113,7 +122,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
     val versionName = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "0.6.0"
+        }.getOrNull() ?: "0.7.0"
     }
     var showTimeDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
@@ -344,6 +353,9 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
                     onSelect = actions.onStartTab
                 )
             }
+            SettingsCard(uiText("Tuổi của bạn", "Your age")) {
+                BirthSection(state, actions)
+            }
             SettingsCard(uiText("Thông tin ứng dụng", "About")) {
                 Text(
                     uiText("Lịch Gia Đình", "Lịch Gia Đình (Family Calendar)"),
@@ -397,9 +409,9 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun privacyPolicyText(): String = if (LocalAppLanguage.current == AppLanguage.ENGLISH) {
-    "Lịch Gia Đình stores calendar selections, events, reminder settings, app settings and personalized prayer details locally on this device. No account, ads or tracking SDK is used. When you search a place, use GPS or refresh weather, the selected place coordinates are sent to Open-Meteo; weather and AQI results are cached locally. Reminder notifications are scheduled on the device with AlarmManager. There is no project server and no automatic cloud backup."
+    "Lịch Gia Đình stores calendar selections, events, reminder settings, app settings and your birth details (solar date or lunar birth year) locally on this device; birth details are never sent over the network. No account, ads or tracking SDK is used. When you search a place, use GPS or refresh weather, the selected place coordinates are sent to Open-Meteo; weather and AQI results are cached locally. Reminder notifications are scheduled on the device with AlarmManager. There is no project server and no automatic cloud backup."
 } else {
-    "Lịch Gia Đình lưu ngày chọn, sự kiện, cài đặt nhắc, cài đặt ứng dụng và thông tin cá nhân hóa trên thiết bị. Không cần tài khoản, không quảng cáo, không SDK theo dõi. Khi bạn tìm địa điểm, dùng GPS hoặc làm mới thời tiết, tọa độ địa điểm được gửi tới Open-Meteo; kết quả thời tiết và AQI được lưu cục bộ. Thông báo nhắc được lập trên thiết bị bằng AlarmManager. Không có máy chủ của dự án và không tự động sao lưu lên đám mây."
+    "Lịch Gia Đình lưu ngày chọn, sự kiện, cài đặt nhắc, cài đặt ứng dụng và thông tin tuổi (ngày sinh dương hoặc năm sinh âm) trên thiết bị; thông tin tuổi không bao giờ được gửi qua mạng. Không cần tài khoản, không quảng cáo, không SDK theo dõi. Khi bạn tìm địa điểm, dùng GPS hoặc làm mới thời tiết, tọa độ địa điểm được gửi tới Open-Meteo; kết quả thời tiết và AQI được lưu cục bộ. Thông báo nhắc được lập trên thiết bị bằng AlarmManager. Không có máy chủ của dự án và không tự động sao lưu lên đám mây."
 }
 
 @Composable
@@ -543,6 +555,160 @@ private fun SettingSwitch(
             )
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+private enum class BirthMode { SOLAR, LUNAR }
+
+private val birthDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BirthSection(state: SettingsUiState, actions: SettingsActions) {
+    val colors = MaterialTheme.colorScheme
+    val saved = state.birthProfile
+    var mode by remember(saved) {
+        mutableStateOf(if (saved is BirthInput.LunarYear) BirthMode.LUNAR else BirthMode.SOLAR)
+    }
+    var solarDate by remember(saved) { mutableStateOf((saved as? BirthInput.Solar)?.date) }
+    var lunarText by remember(saved) {
+        mutableStateOf((saved as? BirthInput.LunarYear)?.year?.toString() ?: "")
+    }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (mode == BirthMode.SOLAR) {
+            Button(
+                onClick = { mode = BirthMode.SOLAR },
+                modifier = Modifier.weight(1f).testTag("settings-birth-mode-SOLAR")
+            ) { Text(uiText("Ngày sinh dương", "Solar date")) }
+        } else {
+            OutlinedButton(
+                onClick = { mode = BirthMode.SOLAR },
+                modifier = Modifier.weight(1f).testTag("settings-birth-mode-SOLAR")
+            ) { Text(uiText("Ngày sinh dương", "Solar date")) }
+        }
+        if (mode == BirthMode.LUNAR) {
+            Button(
+                onClick = { mode = BirthMode.LUNAR },
+                modifier = Modifier.weight(1f).testTag("settings-birth-mode-LUNAR")
+            ) { Text(uiText("Năm sinh âm", "Lunar year")) }
+        } else {
+            OutlinedButton(
+                onClick = { mode = BirthMode.LUNAR },
+                modifier = Modifier.weight(1f).testTag("settings-birth-mode-LUNAR")
+            ) { Text(uiText("Năm sinh âm", "Lunar year")) }
+        }
+    }
+    if (mode == BirthMode.SOLAR) {
+        Text(
+            solarDate?.let {
+                uiText(
+                    "Ngày sinh dương: ${it.format(birthDateFormatter)}",
+                    "Solar birth date: ${it.format(birthDateFormatter)}"
+                )
+            } ?: uiText("Chưa chọn ngày sinh.", "No birth date selected."),
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Button(
+            onClick = { showPicker = true },
+            modifier = Modifier.fillMaxWidth().testTag("settings-birth-pick-date")
+        ) { Text(uiText("Chọn ngày sinh", "Choose birth date")) }
+        if (solarDate != null) {
+            Button(
+                onClick = { actions.onSaveSolarBirth(solarDate!!) },
+                modifier = Modifier.fillMaxWidth().testTag("settings-birth-save")
+            ) { Text(uiText("Lưu ngày sinh", "Save birth date")) }
+        }
+    } else {
+        OutlinedTextField(
+            value = lunarText,
+            onValueChange = { value ->
+                if (value.length <= 4 && value.all { it.isDigit() }) lunarText = value
+            },
+            modifier = Modifier.fillMaxWidth().testTag("settings-birth-lunar-year"),
+            label = { Text(uiText("Năm sinh âm", "Lunar birth year")) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = state.birthError != null
+        )
+        Button(
+            onClick = { actions.onSaveLunarBirthYear(lunarText) },
+            modifier = Modifier.fillMaxWidth().testTag("settings-birth-save")
+        ) { Text(uiText("Lưu năm sinh", "Save birth year")) }
+    }
+    state.birthError?.let {
+        Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error)
+    }
+    state.birthReading?.let { reading ->
+        BirthResult(reading, state.appSettings.lunarMonthStyle)
+    }
+    Text(
+        uiText(
+            "Quy tắc: tuổi dương tính đủ năm theo ngày sinh dương; tuổi âm (tuổi mụ) tính theo năm âm Việt Nam và tăng từ Tết. Khi chỉ nhập năm sinh âm, tuổi dương là ước tính. Can Chi, con giáp theo năm âm sinh; ngũ hành nạp âm theo bảng 60 năm; tam hợp, lục hợp, tương xung theo 12 chi. Thông tin chỉ để tham khảo văn hóa, không phải dự báo khoa học.",
+            "Rules: solar age counts full solar years from the solar birth date; lunar age (tuổi mụ) follows the Vietnamese lunar year and increases at Tết. With a lunar birth year only, solar age is an estimate. Can Chi and zodiac use the birth lunar year; nạp âm element uses the 60-year table; tam hợp, lục hợp and tương xung use the 12 branches. For cultural reference only, not a scientific forecast."
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant
+    )
+    if (showPicker) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = solarDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+        )
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let {
+                        solarDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                    }
+                    showPicker = false
+                }) { Text(uiText("Chọn", "Select")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) { Text(uiText("Hủy", "Cancel")) }
+            }
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
+}
+
+@Composable
+private fun BirthResult(reading: BirthReading, lunarMonthStyle: LunarMonthStyle) {
+    val colors = MaterialTheme.colorScheme
+    HorizontalDivider(color = colors.surfaceVariant)
+    Text(uiText("Kết quả", "Reading"), style = MaterialTheme.typography.titleMedium)
+    val solarAge = if (reading.solarAgeIsEstimate) {
+        uiText(
+            "Tuổi dương (ước tính): ${reading.solarAge}",
+            "Solar age (estimated): ${reading.solarAge}"
+        )
+    } else {
+        uiText("Tuổi dương: ${reading.solarAge}", "Solar age: ${reading.solarAge}")
+    }
+    val rows = listOf(
+        solarAge,
+        uiText("Tuổi âm (tuổi mụ): ${reading.lunarAge}", "Lunar age: ${reading.lunarAge}"),
+        uiText("Can Chi: ${reading.canChi}", "Can Chi: ${reading.canChi}"),
+        uiText("Con giáp: ${reading.zodiac}", "Zodiac animal: ${reading.zodiac}"),
+        uiText(
+            "Ngũ hành nạp âm: ${reading.napAmElement} (${reading.napAmName})",
+            "Nạp âm element: ${reading.napAmElement} (${reading.napAmName})"
+        ),
+        uiText("Tam hợp: ${reading.tamHop.joinToString(", ")}", "Tam hợp: ${reading.tamHop.joinToString(", ")}"),
+        uiText("Lục hợp: ${reading.lucHop}", "Lục hợp: ${reading.lucHop}"),
+        uiText("Tương xung: ${reading.tuongXung}", "Tương xung: ${reading.tuongXung}")
+    )
+    rows.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    reading.birthLunarDate?.let { lunar ->
+        val lunarLabel = uiText(
+            "Âm lịch sinh: Ngày ${lunar.day} tháng ${lunarMonthName(lunar.month, lunarMonthStyle)}" +
+                "${if (lunar.leap) " nhuận" else ""} năm ${lunar.year}",
+            "Lunar birth date: day ${lunar.day}, month ${lunarMonthName(lunar.month, lunarMonthStyle)}" +
+                "${if (lunar.leap) " leap" else ""}, year ${lunar.year}"
+        )
+        Text(lunarLabel, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
 }
 

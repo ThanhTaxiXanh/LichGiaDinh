@@ -12,8 +12,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -24,6 +26,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import vn.lichgiadinh.astrology.AstrologyEngine
+import vn.lichgiadinh.astrology.BirthInput
 import vn.lichgiadinh.calendar.AppPalette
 import vn.lichgiadinh.calendar.AppThemeMode
 import vn.lichgiadinh.calendar.CalendarTheme
@@ -177,5 +181,45 @@ class SettingsUiTest {
         compose.onNodeWithText("Appearance").assertExists()
         compose.onNodeWithText("Calendar settings").assertExists()
         compose.onNodeWithText("About").assertExists()
+    }
+
+    @Test
+    fun birthSectionShowsReadingAndForwardsSolarAndLunarSaves() {
+        val solarDate = LocalDate.of(2025, 1, 29)
+        val reading = AstrologyEngine.read(BirthInput.Solar(solarDate), LocalDate.of(2026, 12, 25))!!
+        var savedSolar: LocalDate? = null
+        var savedLunar: String? = null
+        compose.setContent {
+            CalendarTheme {
+                SettingsScreen(
+                    state = SettingsUiState(
+                        loading = false,
+                        birthProfile = BirthInput.Solar(solarDate),
+                        birthReading = reading
+                    ),
+                    actions = SettingsActions(
+                        onSaveSolarBirth = { savedSolar = it },
+                        onSaveLunarBirthYear = { savedLunar = it }
+                    )
+                )
+            }
+        }
+        compose.onNodeWithText("Tuổi của bạn").assertExists()
+        compose.onNodeWithText("Tuổi dương: 1").assertExists()
+        compose.onNodeWithText("Tuổi âm (tuổi mụ): 2").assertExists()
+        compose.onNodeWithText("Can Chi: Ất Tỵ").assertExists()
+        compose.onNodeWithText("Con giáp: Rắn").assertExists()
+        compose.onNodeWithText("Ngũ hành nạp âm: Hỏa (Phú Đăng Hỏa)").assertExists()
+        compose.onNodeWithText("Tam hợp: Dậu (Gà), Sửu (Trâu)").assertExists()
+        compose.onNodeWithText("Lục hợp: Thân (Khỉ)").assertExists()
+        compose.onNodeWithText("Tương xung: Hợi (Lợn)").assertExists()
+        compose.onNodeWithText("Ngày sinh dương: 29/01/2025").assertExists()
+        compose.onNodeWithTag("settings-birth-pick-date").performScrollTo().assertExists()
+        compose.onNodeWithTag("settings-birth-save").performScrollTo().performClick()
+        assertEquals(solarDate, savedSolar)
+        compose.onNodeWithTag("settings-birth-mode-LUNAR").performScrollTo().performClick()
+        compose.onNodeWithTag("settings-birth-lunar-year").performScrollTo().performTextInput("1990")
+        compose.onNodeWithTag("settings-birth-save").performScrollTo().performClick()
+        assertEquals("1990", savedLunar)
     }
 }

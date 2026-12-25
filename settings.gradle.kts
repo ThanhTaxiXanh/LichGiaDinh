@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 
 rootProject.name = "LichGiaDinh"
-include(":app", ":calendar-engine")
+include(":app", ":calendar-engine", ":astrology-engine")
