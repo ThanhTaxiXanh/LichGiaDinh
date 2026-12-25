@@ -1,10 +1,8 @@
 package vn.lichgiadinh.calendar.weather
 
-import androidx.compose.ui.test.assertDoesNotExist
-import androidx.compose.ui.test.assertExists
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -17,10 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import vn.lichgiadinh.calendar.CalendarTheme
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WeatherUiTest {
     @get:Rule
     val compose = createComposeRule()
@@ -129,7 +129,7 @@ class WeatherUiTest {
         }
         compose.onNodeWithContentDescription("Làm mới").performClick()
         assertEquals(1, refreshed)
-        compose.onNode(hasSetTextAction()).performTextInput("Đà Nẵng")
+        compose.onNodeWithTag("weather-search").performTextInput("Đà Nẵng")
         compose.onNodeWithText("Tìm").performClick()
         assertEquals("Đà Nẵng", searched)
     }
