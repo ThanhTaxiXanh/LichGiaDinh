@@ -40,11 +40,24 @@ Ghi tài liệu kiến trúc, dữ liệu, giao diện, kiểm thử và phát h
 
 Đã kết nối Room với danh mục ngày lễ, DataStore và SavedStateHandle với lựa chọn; `CalendarPageTest.kt` kiểm tra lưới, lễ và biên chuyển tháng. Chưa chạy trên Android để xác nhận Room, khôi phục sau khi đóng hoặc chuyển ngày khi mất mạng.
 
-## Xác minh mốc đầu
+## Xác minh mốc đầu — trước khi đưa lên GitHub
 
-GitHub Actions báo 0 lần chạy khi kiểm tra trước khi đưa thay đổi lên GitHub. Chưa có APK, kết quả build nền, test, lint, hoặc số liệu kích thước. Cần chạy Android CI trên commit chứa nguồn và workflow, đọc báo cáo, sửa lỗi nếu có và xác minh artifact `LichViet-debug.apk`. Không thực hiện các mốc khác.
+Trước khi đẩy mã, GitHub Actions báo 0 lần chạy và chưa có APK. Phần dưới ghi kết quả thực tế sau khi đưa lên `main`.
 
 
 ### CI lần 1 — a0ba1a1
 
 [Job 159946836313](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51739494084/job/159946836313) dừng trước khi biên dịch vì `setup-android@v3` yêu cầu gói SDK `tools` không tìm thấy. Không có kết quả test, lint hay APK ở lần này. Đã sửa `android-build.yml` dùng SDK có sẵn trên runner, chỉ cài thêm nền tảng 35 và Build Tools 35.0.0 khi thiếu. Bổ sung kiểm tra báo cáo JUnit của cả hai module và ghi số byte APK trong thông báo CI. Cần xác minh lại trên lần chạy mới.
+
+
+### CI lần 2 — 9c5490d: đạt
+
+[Android CI #2](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493) kết thúc thành công ngày 2026-12-25. [Job 159948522065](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493/job/159948522065) ghi nhận các bước biên dịch, unit tests, `lintDebug`, `assembleDebug`, `apksigner verify` và `aapt dump badging` đều đạt; các bước upload artifact cũng đạt.
+
+- Kiểm thử: `calendar-engine` 5 ca đạt (gồm 22 mốc đối chiếu, khứ hồi toàn bộ ngày 1900–2100, liên tục các tháng và độ dài tháng); `app` 3 ca đạt; tổng 8, không lỗi, không bỏ qua.
+- Artifact `LichViet-debug`: [tải từ Actions](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493/artifacts/17830152895), zip 10.280.017 byte, digest SHA-256 `659f49be67f436be554f3592972157e8479237c6dc1e6665b9535e2f768ddfd9`. Bên trong là `LichViet-debug.apk` 10.762.720 byte, package `vn.lichgiadinh.calendar`, phiên bản 0.1.0 (1), chữ ký debug hợp lệ, activity khởi chạy `vn.lichgiadinh.calendar.MainActivity`.
+- Artifact `android-reports`: báo cáo JUnit, HTML lint, schema Room và badging. Đã upload 25 tệp.
+
+### Phạm vi xác minh và giới hạn còn lại
+
+Mốc lịch ngoại tuyến đã triển khai đủ hai màn hình, tính lịch và lưu trữ; build, test, lint và APK đạt theo điều kiện của mốc. Chưa có kiểm thử instrumentation/UI chạy trên emulator, ảnh màn hình hay cài đặt và khôi phục tiến trình trên điện thoại thật. Vì vậy không tuyên bố đã kiểm thử thiết bị thật hoặc độ chính xác tuyệt đối ngoài các mốc đã đối chiếu. Không đọc được khung hình video, nên giao diện xanh ngọc dựa trên đặc tả chữ. CI còn cảnh báo Node.js 20 và `gradlew` thiếu bit thực thi (action tự cấp quyền); cả hai không làm thất bại bản dựng. Các mốc khác chưa được thực hiện.

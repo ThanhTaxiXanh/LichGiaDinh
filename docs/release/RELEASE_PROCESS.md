@@ -5,3 +5,7 @@
 3. Trên Android 8 trở lên, chạm `LichViet-debug.apk`. Nếu được hỏi, chỉ bật quyền cài từ nguồn này cho trình quản lý tệp trong lúc cài rồi tắt lại. Mở Lịch Gia Đình khi đang tắt mạng.
 
 Phiên bản nguồn 0.1.0 (1). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play.
+
+## Bản đã xác minh
+
+[Android CI lần 2](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493) thành công cho commit `9c5490d`: biên dịch, 8 kiểm thử, lint và kiểm tra chữ ký APK đều đạt. [Tải trực tiếp artifact LichViet-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493/artifacts/17830152895) (zip 10.280.017 byte, bên trong `LichViet-debug.apk` 10.762.720 byte). Đây là bản debug, chưa kiểm thử cài đặt trên thiết bị thật.
