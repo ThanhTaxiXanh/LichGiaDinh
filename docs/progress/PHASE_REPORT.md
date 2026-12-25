@@ -99,3 +99,22 @@ CI còn cảnh báo về Node.js 20, setup-java v4 và quyền thực thi của 
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142/artifacts/17834934969): ZIP 60.602 byte.
 
 Giới hạn: các ca giao diện chạy bằng Robolectric trên JVM, không phải emulator hay máy thật. Chưa kiểm thử xin quyền GPS thực, Geocoder thực, gọi API thật từ ứng dụng, tắt mạng trên thiết bị, xoay/chữ lớn trên thiết bị hay nâng cấp schema 1→2 trên máy thật. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
+
+
+
+## Mốc quản lý sự kiện âm dương — 0.4.0 (4)
+
+Đã thêm tab Sự kiện với danh sách Sắp tới/Đã qua, chi tiết, thêm/sửa/xóa có xác nhận, ghi chú, chọn lịch Dương hoặc Âm, ô tháng nhuận theo năm/tháng, xem trước ngày dương tương ứng và các kiểu lặp Không lặp/Hằng ngày/Hằng tuần/Hằng tháng/Hằng năm. Biểu mẫu kiểm tra tên, ngày dương theo độ dài tháng, ngày âm theo độ dài tháng âm, tháng nhuận có thật và phạm vi 1900–2100. Quy tắc điều chỉnh được nêu trong biểu mẫu và hiển thị trên lần xuất hiện bị điều chỉnh: tháng dương thiếu ngày dùng ngày cuối tháng; tháng âm thiếu ngày dùng ngày cuối tháng; năm không có tháng nhuận gốc dùng tháng thường cùng số; hằng ngày/hằng tuần âm neo theo ngày dương gốc.
+
+Đã thêm `events/EventModels.kt`, `EventRepository.kt`, `EventViewModel.kt`, `EventsUi.kt`; Room nâng schema 2→3 bằng `MIGRATION_2_3` thêm bảng `events` lưu ngày gốc và cờ nhuận, không lưu ngày dương suy diễn. `CalendarViewModel` thu luồng sự kiện từ Room; Lịch tháng đánh dấu sự kiện bằng hình thoi, chi tiết ngày liệt kê tên sự kiện, Hôm nay có mục Sự kiện của bạn tối đa ba lần kế tiếp; thao tác thêm/sửa/xóa phản ánh ngay sang Hôm nay và Lịch. Sự kiện lặp luôn ở Sắp tới theo lần kế tiếp; Đã qua chỉ chứa sự kiện không lặp đã qua ngày.
+
+Đã thêm 21 kiểm thử app (13 quy tắc lặp/kiểm tra ngày, 1 Room đóng/mở lại, 2 đồng bộ lịch/Hôm nay, 5 giao diện Compose Robolectric), nâng tổng lên 52 kiểm thử app và 9 engine. CI cũng xác nhận smoke test toàn bộ giao diện hiện có tiếp tục đạt.
+
+### Android CI #11 — 0.4.0 (4), đạt
+
+[Job 159997974097](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51755428872/job/159997974097) của commit `759a9a9` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine` và 52 ca `app` (61 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/version 0.4.0 (4)/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51755428872/artifacts/17836588613): ZIP 11.029.608 byte chứa `LichGiaDinh-debug.apk` 11.525.916 byte; SHA-256 APK `7aa3ce265d2483354ce46c29c316e256cca09751588207572630db9e423d0f23`; SHA-256 ZIP `41be48694aec9397b226731997b2c3b0ba6058ef36cd9463462dd72d664162ed`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51755428872/artifacts/17836354727): ZIP 70.266 byte.
+
+Giới hạn: kiểm thử giao diện và Room chạy bằng Robolectric trên JVM, không phải emulator hay máy thật. Chưa kiểm thử nâng cấp schema 2→3 trên điện thoại thật, bàn phím số thực tế, xoay màn hình/chữ lớn trong tab Sự kiện hoặc thiết bị thật. Chưa triển khai thông báo nhắc sự kiện (mốc sau). CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
