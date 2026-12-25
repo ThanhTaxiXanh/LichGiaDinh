@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import vn.lichgiadinh.calendar.notifications.ReminderScheduler
+import vn.lichgiadinh.calendar.settings.AppSettingsStore
+import vn.lichgiadinh.calendar.settings.ZoneAwareClock
 import vn.lichgiadinh.engine.LunarDate
 import vn.lichgiadinh.engine.VietnameseCalendar
 
@@ -75,13 +77,26 @@ data class EventsUiState(
 
 class EventViewModel(
     private val repository: EventRepository,
-    private val reminders: ReminderScheduler = ReminderScheduler.NoOp
+    private val reminders: ReminderScheduler = ReminderScheduler.NoOp,
+    private val appSettingsStore: AppSettingsStore? = null
 ) : ViewModel() {
     private val current = MutableStateFlow(EventsUiState())
     val state = current.asStateFlow()
     private var allEvents: List<Event> = emptyList()
 
     init {
+        if (appSettingsStore != null) {
+            viewModelScope.launch {
+                appSettingsStore.settings
+                    .catch { error ->
+                        if (error is CancellationException) throw error
+                    }
+                    .collect { settings ->
+                        (repository.clock as? ZoneAwareClock)?.setZone(settings.zoneId())
+                        refresh()
+                    }
+            }
+        }
         viewModelScope.launch {
             repository.events
                 .catch { error ->

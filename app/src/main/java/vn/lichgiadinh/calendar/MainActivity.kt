@@ -23,7 +23,8 @@ class MainActivity : ComponentActivity() {
                 CalendarViewModel(
                     app.repository,
                     createSavedStateHandle(),
-                    app.eventRepository
+                    app.eventRepository,
+                    app.appSettingsStore
                 )
             }
         }
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val app = this@MainActivity.application as CalendarApplication
-                EventViewModel(app.eventRepository, app.reminderScheduler)
+                EventViewModel(app.eventRepository, app.reminderScheduler, app.appSettingsStore)
             }
         }
     }
@@ -40,7 +41,12 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val app = this@MainActivity.application as CalendarApplication
-                SettingsViewModel(app.reminderSettingsStore, app.reminderScheduler)
+                SettingsViewModel(
+                    app.reminderSettingsStore,
+                    app.reminderScheduler,
+                    app.appSettingsStore,
+                    app.clock
+                )
             }
         }
     }

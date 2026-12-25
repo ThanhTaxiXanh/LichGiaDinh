@@ -7,10 +7,13 @@ import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +22,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -30,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.time.ZoneId
+import vn.lichgiadinh.calendar.AppPalette
+import vn.lichgiadinh.calendar.AppThemeMode
 import vn.lichgiadinh.calendar.notifications.canScheduleExactAlarms
 import vn.lichgiadinh.calendar.notifications.formatReminderTime
 import vn.lichgiadinh.calendar.notifications.hasNotificationPermission
@@ -38,7 +46,14 @@ data class SettingsActions(
     val onTime: (Int, Int) -> Unit = { _, _ -> },
     val onFirstDay: (Boolean) -> Unit = {},
     val onFullMoon: (Boolean) -> Unit = {},
-    val onNewYearEve: (Boolean) -> Unit = {}
+    val onNewYearEve: (Boolean) -> Unit = {},
+    val onPalette: (AppPalette) -> Unit = {},
+    val onThemeMode: (AppThemeMode) -> Unit = {},
+    val onLunarMonthStyle: (LunarMonthStyle) -> Unit = {},
+    val onWeekStart: (WeekStart) -> Unit = {},
+    val onTimezone: (CalendarTimezone) -> Unit = {},
+    val onLanguage: (AppLanguage) -> Unit = {},
+    val onStartTab: (StartTab) -> Unit = {}
 )
 
 internal fun parseReminderTime(hour: String, minute: String): Pair<Int, Int>? {
@@ -94,13 +109,21 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
         }
     }
 
+    val appSettings = state.appSettings
+    val versionName = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "0.6.0"
+    }
     var showTimeDialog by rememberSaveable { mutableStateOf(false) }
+    var showPrivacy by rememberSaveable { mutableStateOf(false) }
+    var showLicenses by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            "Cài đặt",
+            uiText("Cài đặt", "Settings"),
             Modifier.padding(horizontal = 18.dp).semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold
@@ -112,7 +135,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
             ) {
                 CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(10.dp))
-                Text("Đang đọc cài đặt…", style = MaterialTheme.typography.bodyMedium)
+                Text(uiText("Đang đọc cài đặt…", "Loading settings…"), style = MaterialTheme.typography.bodyMedium)
             }
         } else {
             state.message?.let {
@@ -123,108 +146,226 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
                     color = colors.error
                 )
             }
-            Surface(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                shadowElevation = 1.dp
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsCard(uiText("Thông báo", "Notifications")) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Thông báo",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() }
+                        uiText("Giờ nhắc mặc định", "Default reminder time"),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge
                     )
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "Giờ nhắc mặc định",
-                            Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        TextButton(
-                            onClick = { showTimeDialog = true },
-                            modifier = Modifier.testTag("settings-time")
-                        ) { Text(formatReminderTime(state.timeMinutes)) }
-                    }
-                    HorizontalDivider(color = colors.surfaceVariant)
-                    SettingSwitch(
-                        title = "Nhắc mùng 1",
-                        subtitle = "Mùng 1 âm lịch hằng tháng.",
-                        checked = state.remindFirstDay,
-                        tag = "settings-first-day",
-                        onChange = actions.onFirstDay
-                    )
-                    SettingSwitch(
-                        title = "Nhắc ngày rằm",
-                        subtitle = "Ngày 15 âm lịch hằng tháng.",
-                        checked = state.remindFullMoon,
-                        tag = "settings-full-moon",
-                        onChange = actions.onFullMoon
-                    )
-                    SettingSwitch(
-                        title = "Nhắc giao thừa",
-                        subtitle = "Ngày cuối cùng của năm âm lịch.",
-                        checked = state.remindNewYearEve,
-                        tag = "settings-new-year-eve",
-                        onChange = actions.onNewYearEve
-                    )
-                    HorizontalDivider(color = colors.surfaceVariant)
-                    Text("Quyền thông báo", style = MaterialTheme.typography.titleMedium)
-                    Text(
+                    TextButton(
+                        onClick = { showTimeDialog = true },
+                        modifier = Modifier.testTag("settings-time")
+                    ) { Text(formatReminderTime(state.timeMinutes)) }
+                }
+                HorizontalDivider(color = colors.surfaceVariant)
+                SettingSwitch(
+                    title = uiText("Nhắc mùng 1", "Remind on lunar day 1"),
+                    subtitle = uiText("Mùng 1 âm lịch hằng tháng.", "The 1st day of each lunar month."),
+                    checked = state.remindFirstDay,
+                    tag = "settings-first-day",
+                    onChange = actions.onFirstDay
+                )
+                SettingSwitch(
+                    title = uiText("Nhắc ngày rằm", "Remind on full moon"),
+                    subtitle = uiText("Ngày 15 âm lịch hằng tháng.", "The 15th day of each lunar month."),
+                    checked = state.remindFullMoon,
+                    tag = "settings-full-moon",
+                    onChange = actions.onFullMoon
+                )
+                SettingSwitch(
+                    title = uiText("Nhắc giao thừa", "Remind on New Year's Eve"),
+                    subtitle = uiText("Ngày cuối cùng của năm âm lịch.", "The last day of the lunar year."),
+                    checked = state.remindNewYearEve,
+                    tag = "settings-new-year-eve",
+                    onChange = actions.onNewYearEve
+                )
+                HorizontalDivider(color = colors.surfaceVariant)
+                Text(uiText("Quyền thông báo", "Notification permission"), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    uiText(
                         "Quyền thông báo: ${if (notificationsAllowed) "Đã cấp" else "Chưa cấp"}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (notificationsAllowed) colors.primary else colors.error
-                    )
-                    Text(
+                        "Notification permission: ${if (notificationsAllowed) "Granted" else "Not granted"}"
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (notificationsAllowed) colors.primary else colors.error
+                )
+                Text(
+                    uiText(
                         if (notificationsAllowed) {
                             "Thông báo nhắc sẽ hiển thị trên thiết bị khi đến giờ."
                         } else {
                             "Khi chưa cấp quyền, ứng dụng không thể hiện thông báo nhắc. Bạn có thể cấp lại trong Cài đặt hệ thống."
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
-                    if (!notificationsAllowed) {
-                        Button(
-                            onClick = {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    openNotificationSettings()
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().testTag("settings-allow-notifications")
-                        ) { Text("Cho phép thông báo") }
-                        TextButton(
-                            onClick = { openNotificationSettings() },
-                            modifier = Modifier.testTag("settings-open-notification-settings")
-                        ) { Text("Mở cài đặt thông báo") }
-                    }
-                    HorizontalDivider(color = colors.surfaceVariant)
-                    Text("Báo thức chính xác", style = MaterialTheme.typography.titleMedium)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        Text(
+                        if (notificationsAllowed) {
+                            "Reminders will appear on this device at the scheduled time."
+                        } else {
+                            "Without permission the app cannot show reminders. You can grant it again in system settings."
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+                if (!notificationsAllowed) {
+                    Button(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                openNotificationSettings()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("settings-allow-notifications")
+                    ) { Text(uiText("Cho phép thông báo", "Allow notifications")) }
+                    TextButton(
+                        onClick = { openNotificationSettings() },
+                        modifier = Modifier.testTag("settings-open-notification-settings")
+                    ) { Text(uiText("Mở cài đặt thông báo", "Open notification settings")) }
+                }
+                HorizontalDivider(color = colors.surfaceVariant)
+                Text(uiText("Báo thức chính xác", "Exact alarms"), style = MaterialTheme.typography.titleMedium)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Text(
+                        uiText(
                             "Báo thức chính xác: ${if (exactAllowed) "Đã cho phép" else "Chưa cho phép"}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = if (exactAllowed) colors.primary else colors.error
-                        )
-                    }
-                    Text(
-                        "Từ Android 12, hệ điều hành có thể giới hạn báo thức chính xác. Nếu chưa cấp quyền, nhắc vẫn hoạt động nhưng có thể đến trễ vài phút. Một số hãng còn tối ưu pin; nên cho phép ứng dụng chạy nền nếu nhắc bị trễ.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAllowed) {
-                        Button(
-                            onClick = { openExactAlarmSettings() },
-                            modifier = Modifier.fillMaxWidth().testTag("settings-exact-alarm")
-                        ) { Text("Cho phép báo thức chính xác") }
-                    }
-                    Text(
-                        "Giờ nhắc tính theo múi giờ Việt Nam (UTC+7). Thông báo chỉ được lập và hiển thị trên thiết bị.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
+                            "Exact alarms: ${if (exactAllowed) "Allowed" else "Not allowed"}"
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (exactAllowed) colors.primary else colors.error
                     )
                 }
+                Text(
+                    uiText(
+                        "Từ Android 12, hệ điều hành có thể giới hạn báo thức chính xác. Nếu chưa cấp quyền, nhắc vẫn hoạt động nhưng có thể đến trễ vài phút. Một số hãng còn tối ưu pin; nên cho phép ứng dụng chạy nền nếu nhắc bị trễ.",
+                        "From Android 12, the system may restrict exact alarms. Without it reminders still work but can arrive a few minutes late. Some manufacturers also optimize battery; allow background activity if reminders are delayed."
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAllowed) {
+                    Button(
+                        onClick = { openExactAlarmSettings() },
+                        modifier = Modifier.fillMaxWidth().testTag("settings-exact-alarm")
+                    ) { Text(uiText("Cho phép báo thức chính xác", "Allow exact alarms")) }
+                }
+                Text(
+                    uiText(
+                        "Giờ nhắc tính theo múi giờ đã chọn. Thông báo chỉ được lập và hiển thị trên thiết bị.",
+                        "Reminder time follows the selected time zone. Notifications are scheduled and shown only on this device."
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            SettingsCard(uiText("Giao diện", "Appearance")) {
+                Text(uiText("Màu chủ đạo", "Accent color"), style = MaterialTheme.typography.titleMedium)
+                PaletteGrid(
+                    selected = appSettings.palette,
+                    onSelect = actions.onPalette
+                )
+                Text(uiText("Chế độ hiển thị", "Display mode"), style = MaterialTheme.typography.titleMedium)
+                ChoiceList(
+                    options = AppThemeMode.entries,
+                    selected = appSettings.themeMode,
+                    label = { mode -> uiText(mode.label, when (mode) {
+                        AppThemeMode.SYSTEM -> "System default"
+                        AppThemeMode.LIGHT -> "Light"
+                        AppThemeMode.DARK -> "Dark"
+                    }) },
+                    tag = { mode -> "settings-theme-${mode.name}" },
+                    onSelect = actions.onThemeMode
+                )
+            }
+            SettingsCard(uiText("Cấu hình lịch", "Calendar settings")) {
+                Text(uiText("Tên tháng âm", "Lunar month naming"), style = MaterialTheme.typography.titleMedium)
+                ChoiceList(
+                    options = LunarMonthStyle.entries,
+                    selected = appSettings.lunarMonthStyle,
+                    label = { style ->
+                        uiText(style.label, when (style) {
+                            LunarMonthStyle.NUMBER -> "Numbers (month 1)"
+                            LunarMonthStyle.TRADITIONAL -> "Traditional (month Giêng)"
+                        })
+                    },
+                    tag = { style -> "settings-lunar-style-${style.name}" },
+                    onSelect = actions.onLunarMonthStyle
+                )
+                Text(uiText("Thứ bắt đầu tuần", "Week starts on"), style = MaterialTheme.typography.titleMedium)
+                ChoiceList(
+                    options = WeekStart.entries,
+                    selected = appSettings.weekStart,
+                    label = { start -> uiText(start.label, if (start == WeekStart.MONDAY) "Monday" else "Sunday") },
+                    tag = { start -> "settings-week-start-${start.name}" },
+                    onSelect = actions.onWeekStart
+                )
+                Text(uiText("Múi giờ tính lịch", "Calendar time zone"), style = MaterialTheme.typography.titleMedium)
+                ChoiceList(
+                    options = CalendarTimezone.entries,
+                    selected = appSettings.timezone,
+                    label = { tz -> uiText(tz.label, if (tz == CalendarTimezone.VIETNAM) "Asia/Ho_Chi_Minh (UTC+7)" else "Device time zone") },
+                    tag = { tz -> "settings-timezone-${tz.name}" },
+                    onSelect = actions.onTimezone
+                )
+                Text(
+                    uiText(
+                        "Mặc định Asia/Ho_Chi_Minh (UTC+7) cho nghiệp vụ lịch Việt Nam. Đổi múi giờ cũng đổi cách xác định ngày hiện tại và giờ nhắc.",
+                        "Defaults to Asia/Ho_Chi_Minh (UTC+7) for Vietnamese calendar calculations. Changing it also changes how today and reminder times are determined."
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+                Text(uiText("Ngôn ngữ", "Language"), style = MaterialTheme.typography.titleMedium)
+                ChoiceList(
+                    options = AppLanguage.entries,
+                    selected = appSettings.language,
+                    label = { language -> language.label },
+                    tag = { language -> "settings-language-${language.name}" },
+                    onSelect = actions.onLanguage
+                )
+                Text(
+                    uiText(
+                        "Tiếng Việt là ngôn ngữ chính. English hiện áp dụng cho điều hướng và màn Cài đặt.",
+                        "Vietnamese is the primary language. English currently applies to navigation and Settings."
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+                Text(uiText("Mở ứng dụng vào", "Open app on"), style = MaterialTheme.typography.titleMedium)
+                ChoiceList(
+                    options = StartTab.entries,
+                    selected = appSettings.startTab,
+                    label = { tab -> uiText(tab.label, when (tab) {
+                        StartTab.TODAY -> "Today"
+                        StartTab.CALENDAR -> "Calendar"
+                        StartTab.WEATHER -> "Weather"
+                        StartTab.EVENTS -> "Events"
+                    }) },
+                    tag = { tab -> "settings-start-tab-${tab.name}" },
+                    onSelect = actions.onStartTab
+                )
+            }
+            SettingsCard(uiText("Thông tin ứng dụng", "About")) {
+                Text(
+                    uiText("Lịch Gia Đình", "Lịch Gia Đình (Family Calendar)"),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    uiText("Phiên bản $versionName", "Version $versionName"),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    uiText("Nhà phát triển: ThanhTaxiXanh", "Developer: ThanhTaxiXanh"),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(
+                    onClick = { showPrivacy = true },
+                    modifier = Modifier.testTag("settings-privacy")
+                ) { Text(uiText("Chính sách riêng tư", "Privacy policy")) }
+                TextButton(
+                    onClick = { showLicenses = true },
+                    modifier = Modifier.testTag("settings-licenses")
+                ) { Text(uiText("Giấy phép thư viện", "Library licenses")) }
             }
         }
     }
@@ -237,6 +378,144 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
                 showTimeDialog = false
             }
         )
+    }
+    if (showPrivacy) {
+        TextInfoDialog(
+            title = uiText("Chính sách riêng tư", "Privacy policy"),
+            text = privacyPolicyText(),
+            onDismiss = { showPrivacy = false }
+        )
+    }
+    if (showLicenses) {
+        TextInfoDialog(
+            title = uiText("Giấy phép thư viện", "Library licenses"),
+            text = licensesText(versionName),
+            onDismiss = { showLicenses = false }
+        )
+    }
+}
+
+@Composable
+private fun privacyPolicyText(): String = if (LocalAppLanguage.current == AppLanguage.ENGLISH) {
+    "Lịch Gia Đình stores calendar selections, events, reminder settings, app settings and personalized prayer details locally on this device. No account, ads or tracking SDK is used. When you search a place, use GPS or refresh weather, the selected place coordinates are sent to Open-Meteo; weather and AQI results are cached locally. Reminder notifications are scheduled on the device with AlarmManager. There is no project server and no automatic cloud backup."
+} else {
+    "Lịch Gia Đình lưu ngày chọn, sự kiện, cài đặt nhắc, cài đặt ứng dụng và thông tin cá nhân hóa trên thiết bị. Không cần tài khoản, không quảng cáo, không SDK theo dõi. Khi bạn tìm địa điểm, dùng GPS hoặc làm mới thời tiết, tọa độ địa điểm được gửi tới Open-Meteo; kết quả thời tiết và AQI được lưu cục bộ. Thông báo nhắc được lập trên thiết bị bằng AlarmManager. Không có máy chủ của dự án và không tự động sao lưu lên đám mây."
+}
+
+@Composable
+private fun licensesText(versionName: String): String = if (LocalAppLanguage.current == AppLanguage.ENGLISH) {
+    "Lịch Gia Đình $versionName uses: Jetpack Compose, AndroidX, Room, DataStore, Navigation, Lifecycle (Apache License 2.0); OkHttp (Apache License 2.0); kotlinx.serialization (Apache License 2.0); Gradle Wrapper (Apache License 2.0); Robolectric for tests (MIT License). Weather and air quality data: Open-Meteo (CC BY 4.0) and Open-Meteo / CAMS ENSEMBLE. The free Open-Meteo API is for non-commercial use; commercial use requires a paid Open-Meteo plan. Lunar and Can Chi calculations are original project code based on Jean Meeus algorithms as documented in the project."
+} else {
+    "Lịch Gia Đình $versionName sử dụng: Jetpack Compose, AndroidX, Room, DataStore, Navigation, Lifecycle (Apache License 2.0); OkHttp (Apache License 2.0); kotlinx.serialization (Apache License 2.0); Gradle Wrapper (Apache License 2.0); Robolectric cho kiểm thử (MIT License). Dữ liệu thời tiết và chất lượng không khí: Open-Meteo (CC BY 4.0) và Open-Meteo / CAMS ENSEMBLE. API miễn phí Open-Meteo dành cho mục đích phi thương mại; sử dụng thương mại cần gói trả phí. Thuật toán lịch âm và Can Chi là mã nguồn của dự án dựa trên Jean Meeus như ghi trong tài liệu."
+}
+
+@Composable
+private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 1.dp
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() }
+            )
+            content()
+        }
+    }
+}
+
+@Composable
+private fun PaletteGrid(
+    selected: AppPalette,
+    onSelect: (AppPalette) -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth < 340.dp || LocalDensity.current.fontScale >= 1.5f) 1 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppPalette.entries.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { palette ->
+                        PaletteCard(
+                            palette = palette,
+                            selected = palette == selected,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onSelect(palette) }
+                        )
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaletteCard(
+    palette: AppPalette,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.testTag("settings-palette-${palette.name}")
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) colors.primaryContainer else colors.surfaceVariant,
+        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, colors.primary) else null
+    ) {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(26.dp)
+                    .background(palette.lightPrimary, CircleShape)
+                    .border(1.dp, colors.outline, CircleShape)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                palette.label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (selected) colors.onPrimaryContainer else colors.onSurface,
+                maxLines = 2
+            )
+        }
+    }
+}
+
+@Composable
+private fun <T> ChoiceList(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    tag: (T) -> String,
+    onSelect: (T) -> Unit
+) {
+    Column(Modifier.fillMaxWidth()) {
+        options.forEach { option ->
+            Row(
+                Modifier.fillMaxWidth().testTag(tag(option))
+                    .selectable(
+                        selected = option == selected,
+                        role = Role.RadioButton,
+                        onClick = { onSelect(option) }
+                    )
+                    .padding(vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = option == selected, onClick = null)
+                Text(
+                    label(option),
+                    Modifier.padding(start = 6.dp),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
     }
 }
 
@@ -268,6 +547,16 @@ private fun SettingSwitch(
 }
 
 @Composable
+private fun TextInfoDialog(title: String, text: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(text, style = MaterialTheme.typography.bodyMedium) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(uiText("Đóng", "Close")) } }
+    )
+}
+
+@Composable
 private fun TimeReminderDialog(
     initialMinutes: Int,
     onDismiss: () -> Unit,
@@ -276,9 +565,10 @@ private fun TimeReminderDialog(
     var hour by remember { mutableStateOf((initialMinutes / 60).toString()) }
     var minute by remember { mutableStateOf((initialMinutes % 60).toString()) }
     var error by remember { mutableStateOf<String?>(null) }
+    val hourError = uiText("Giờ 0–23, phút 0–59.", "Hour 0–23, minute 0–59.")
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Đổi giờ nhắc") },
+        title = { Text(uiText("Đổi giờ nhắc", "Change reminder time")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -291,7 +581,7 @@ private fun TimeReminderDialog(
                             }
                         },
                         modifier = Modifier.weight(1f).testTag("settings-hour"),
-                        label = { Text("Giờ") },
+                        label = { Text(uiText("Giờ", "Hour")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         isError = error != null
@@ -305,7 +595,7 @@ private fun TimeReminderDialog(
                             }
                         },
                         modifier = Modifier.weight(1f).testTag("settings-minute"),
-                        label = { Text("Phút") },
+                        label = { Text(uiText("Phút", "Minute")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         isError = error != null
@@ -315,7 +605,7 @@ private fun TimeReminderDialog(
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
                 Text(
-                    "Giờ Việt Nam (UTC+7).",
+                    uiText("Giờ theo múi giờ tính lịch đã chọn.", "Time follows the selected calendar time zone."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -325,14 +615,14 @@ private fun TimeReminderDialog(
             TextButton(onClick = {
                 val parsed = parseReminderTime(hour, minute)
                 if (parsed == null) {
-                    error = "Giờ 0–23, phút 0–59."
+                    error = hourError
                 } else {
                     onSave(parsed.first, parsed.second)
                 }
-            }) { Text("Lưu") }
+            }) { Text(uiText("Lưu", "Save")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Hủy") }
+            TextButton(onClick = onDismiss) { Text(uiText("Hủy", "Cancel")) }
         }
     )
 }

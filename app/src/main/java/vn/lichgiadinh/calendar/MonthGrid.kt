@@ -50,9 +50,10 @@ internal fun MonthGrid(page: CalendarPage, select: (LocalDate) -> Unit) {
             }
             Column(Modifier.horizontalScroll(scroll), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row {
-                    listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN").forEachIndexed { index, name ->
+                    page.weekdayLabels.forEachIndexed { index, name ->
                         Text(name, Modifier.width(cellWidth), style = MaterialTheme.typography.labelLarge,
-                            textAlign = TextAlign.Center, color = if (index == 6) colors.error else colors.onSurfaceVariant)
+                            textAlign = TextAlign.Center,
+                            color = if (index == page.sundayIndex) colors.error else colors.onSurfaceVariant)
                     }
                 }
                 page.weeks.forEach { week ->

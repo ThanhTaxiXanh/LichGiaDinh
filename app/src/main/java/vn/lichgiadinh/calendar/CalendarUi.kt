@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,9 +39,12 @@ import vn.lichgiadinh.calendar.events.EventActions
 import vn.lichgiadinh.calendar.events.EventViewModel
 import vn.lichgiadinh.calendar.events.EventsScreen
 import vn.lichgiadinh.calendar.events.UpcomingEventsSection
+import vn.lichgiadinh.calendar.settings.AppLanguage
+import vn.lichgiadinh.calendar.settings.LocalAppLanguage
 import vn.lichgiadinh.calendar.settings.SettingsActions
 import vn.lichgiadinh.calendar.settings.SettingsScreen
 import vn.lichgiadinh.calendar.settings.SettingsViewModel
+import vn.lichgiadinh.calendar.settings.uiText
 import vn.lichgiadinh.calendar.weather.WeatherGlyph
 import vn.lichgiadinh.calendar.weather.WeatherScreen
 import vn.lichgiadinh.calendar.weather.WeatherSummaryCard
@@ -86,14 +90,25 @@ fun CalendarApp(
             onTime = settingsModel::setTime,
             onFirstDay = settingsModel::setFirstDay,
             onFullMoon = settingsModel::setFullMoon,
-            onNewYearEve = settingsModel::setNewYearEve
+            onNewYearEve = settingsModel::setNewYearEve,
+            onPalette = settingsModel::setPalette,
+            onThemeMode = settingsModel::setThemeMode,
+            onLunarMonthStyle = settingsModel::setLunarMonthStyle,
+            onWeekStart = settingsModel::setWeekStart,
+            onTimezone = settingsModel::setTimezone,
+            onLanguage = settingsModel::setLanguage,
+            onStartTab = settingsModel::setStartTab
         )
     }
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "today"
     val inMonth = route == "month"
-    CalendarTheme {
+    CalendarTheme(
+        mode = settings.appSettings.themeMode,
+        palette = settings.appSettings.palette
+    ) {
+        CompositionLocalProvider(LocalAppLanguage provides settings.appSettings.language) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val wide = maxWidth >= 680.dp
@@ -113,37 +128,40 @@ fun CalendarApp(
                                 route == "today",
                                 { switch("today") },
                                 { Icon(Icons.Default.Home, null) },
-                                label = { Text("Hôm nay") }
+                                label = { Text(uiText("Hôm nay", "Today")) }
                             )
                             NavigationRailItem(
                                 route == "month",
                                 { switch("month") },
                                 { Icon(Icons.Default.DateRange, null) },
-                                label = { Text("Lịch") }
+                                label = { Text(uiText("Lịch", "Calendar")) }
                             )
                             NavigationRailItem(
                                 route == "weather",
                                 { switch("weather") },
                                 { WeatherGlyph(2, true, 24.dp) },
-                                label = { Text("Thời tiết") }
+                                label = { Text(uiText("Thời tiết", "Weather")) }
                             )
                             NavigationRailItem(
                                 route == "events",
                                 { switch("events") },
                                 { Icon(Icons.Default.List, null) },
-                                label = { Text("Sự kiện") }
+                                label = { Text(uiText("Sự kiện", "Events")) }
                             )
                             NavigationRailItem(
                                 route == "settings",
                                 { switch("settings") },
                                 { Icon(Icons.Default.Settings, null) },
-                                label = { Text("Cài đặt") }
+                                label = { Text(uiText("Cài đặt", "Settings")) }
                             )
                         }
                     }
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                         val page = state.page
                         val displayed = androidx.compose.runtime.rememberUpdatedState(page)
+                        val startRoute = remember(settings.loading) {
+                            if (settings.loading) "today" else settings.appSettings.startTab.route
+                        }
                         Box(Modifier.weight(1f).widthIn(max = 680.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                             when {
                                 state.loadFailed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -151,8 +169,8 @@ fun CalendarApp(
                                     Button(onClick = model::show) { Text("Thử lại") }
                                     TextButton(onClick = model::returnToday) { Text("Về hôm nay") }
                                 }
-                                page == null -> CircularProgressIndicator()
-                                else -> NavHost(nav, startDestination = "today", modifier = Modifier.fillMaxSize()) {
+                                page == null || settings.loading -> CircularProgressIndicator()
+                                else -> NavHost(nav, startDestination = startRoute, modifier = Modifier.fillMaxSize()) {
                                     composable("today") {
                                         displayed.value?.let {
                                             CalendarScreen(it, false, model::select, model::step, weather) { switch("weather") }
@@ -173,7 +191,11 @@ fun CalendarApp(
                                         )
                                     }
                                     composable("events") {
-                                        EventsScreen(events, eventActions)
+                                        EventsScreen(
+                                            events,
+                                            eventActions,
+                                            lunarMonthStyle = settings.appSettings.lunarMonthStyle
+                                        )
                                     }
                                     composable("settings") {
                                         SettingsScreen(settings, settingsActions)
@@ -197,37 +219,38 @@ fun CalendarApp(
                                     route == "today",
                                     { switch("today") },
                                     { Icon(Icons.Default.Home, null) },
-                                    label = { Text("Hôm nay") }
+                                    label = { Text(uiText("Hôm nay", "Today")) }
                                 )
                                 NavigationBarItem(
                                     route == "month",
                                     { switch("month") },
                                     { Icon(Icons.Default.DateRange, null) },
-                                    label = { Text("Lịch") }
+                                    label = { Text(uiText("Lịch", "Calendar")) }
                                 )
                                 NavigationBarItem(
                                     route == "weather",
                                     { switch("weather") },
                                     { WeatherGlyph(2, true, 24.dp) },
-                                    label = { Text("Thời tiết") }
+                                    label = { Text(uiText("Thời tiết", "Weather")) }
                                 )
                                 NavigationBarItem(
                                     route == "events",
                                     { switch("events") },
                                     { Icon(Icons.Default.List, null) },
-                                    label = { Text("Sự kiện") }
+                                    label = { Text(uiText("Sự kiện", "Events")) }
                                 )
                                 NavigationBarItem(
                                     route == "settings",
                                     { switch("settings") },
                                     { Icon(Icons.Default.Settings, null) },
-                                    label = { Text("Cài đặt") }
+                                    label = { Text(uiText("Cài đặt", "Settings")) }
                                 )
                             }
                         }
                     }
                 }
             }
+        }
         }
     }
 }
@@ -302,8 +325,9 @@ internal fun Arrows(previous: (() -> Unit)?, next: (() -> Unit)?, month: Boolean
 @Composable
 private fun DateCard(page: CalendarPage, step: (Long) -> Unit) {
     val day = page.details
+    val colors = MaterialTheme.colorScheme
     Surface(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-        color = Jade, contentColor = Color.White, shadowElevation = 3.dp) {
+        color = colors.primary, contentColor = colors.onPrimary, shadowElevation = 3.dp) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(day.weekday, style = MaterialTheme.typography.titleLarge)
             Arrows(
@@ -318,8 +342,8 @@ private fun DateCard(page: CalendarPage, step: (Long) -> Unit) {
                 }
             }
             Text(day.monthTitle, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            HorizontalDivider(Modifier.padding(16.dp), color = Color.White.copy(alpha = .32f))
-            Text("Âm lịch", color = Color(0xFFC3F7E6), style = MaterialTheme.typography.labelLarge)
+            HorizontalDivider(Modifier.padding(16.dp), color = colors.onPrimary.copy(alpha = .32f))
+            Text("Âm lịch", color = colors.onPrimary.copy(alpha = .85f), style = MaterialTheme.typography.labelLarge)
             Text(day.lunarTitle, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         }
     }

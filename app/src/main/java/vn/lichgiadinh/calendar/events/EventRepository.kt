@@ -46,7 +46,7 @@ interface EventDao {
 
 class EventRepository(
     private val dao: EventDao,
-    private val clock: Clock
+    val clock: Clock
 ) {
     val events: Flow<List<Event>> = dao.observeAll().map { rows -> rows.map(EventEntity::toEvent) }
 

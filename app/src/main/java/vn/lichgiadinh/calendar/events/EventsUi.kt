@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import vn.lichgiadinh.calendar.settings.LunarMonthStyle
+import vn.lichgiadinh.calendar.settings.lunarMonthName
 
 data class EventActions(
     val onAdd: () -> Unit = {},
@@ -57,7 +59,11 @@ private fun reminderLabel(daysBefore: Int?): String = when (daysBefore) {
 }
 
 @Composable
-internal fun EventsScreen(state: EventsUiState, actions: EventActions) {
+internal fun EventsScreen(
+    state: EventsUiState,
+    actions: EventActions,
+    lunarMonthStyle: LunarMonthStyle = LunarMonthStyle.NUMBER
+) {
     val editor = state.editor
     if (editor != null) {
         BackHandler { actions.onCloseEditor() }
@@ -160,7 +166,7 @@ internal fun EventsScreen(state: EventsUiState, actions: EventActions) {
                 }
             }
         }
-        state.detail?.let { detail -> EventDetailDialog(detail, actions) }
+        state.detail?.let { detail -> EventDetailDialog(detail, actions, lunarMonthStyle) }
     }
 }
 
@@ -204,7 +210,11 @@ private fun EventCard(item: EventItem, past: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EventDetailDialog(detail: EventDetailState, actions: EventActions) {
+private fun EventDetailDialog(
+    detail: EventDetailState,
+    actions: EventActions,
+    lunarMonthStyle: LunarMonthStyle
+) {
     val colors = MaterialTheme.colorScheme
     val event = detail.event
     var confirmDelete by rememberSaveable(event.id) { mutableStateOf(false) }
@@ -220,7 +230,7 @@ private fun EventDetailDialog(detail: EventDetailState, actions: EventActions) {
                     Text("Dương lịch: ${detail.baseSolar?.let(::formatEventDate) ?: "Không xác định"}")
                 } else {
                     Text(
-                        "Âm lịch gốc: Ngày ${event.day} tháng ${event.month}" +
+                        "Âm lịch gốc: Ngày ${event.day} tháng ${lunarMonthName(event.month, lunarMonthStyle)}" +
                             "${if (event.leap) " nhuận" else ""} năm ${event.year}"
                     )
                     detail.baseSolar?.let { Text("Dương lịch tương ứng: ${formatEventDate(it)}") }

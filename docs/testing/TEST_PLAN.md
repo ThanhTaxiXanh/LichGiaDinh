@@ -55,3 +55,12 @@ Chưa kiểm thử: nâng cấp Room schema 2→3 trên máy thật, nhập li�
 - `EventsUiTest`/`EventEngineTest`/`EventRoomTest` bổ sung: lựa chọn nhắc và số ngày tùy chỉnh được chuyển đúng, lỗi số ngày hiển thị; Room giữ `reminderDaysBefore` sau đóng/mở lại và cập nhật đúng; kiểm tra validation 0/31 ngày và ánh xạ đúng ngày/1–3 ngày.
 
 Chưa kiểm thử trên thiết bị thật: hộp thoại quyền thông báo Android 13+, quyền báo thức chính xác Android 12+, khởi động lại thật, đổi giờ/múi giờ thật, tối ưu pin theo hãng, thời điểm giao thông báo thực tế và nâng cấp Room schema 3→4 trên máy thật.
+
+
+## Tùy chỉnh giao diện và lịch — 0.6
+
+- `AppSettingsStoreTest` (Robolectric + DataStore tệp thật): giá trị mặc định đúng; ghi đủ 8 trường (bảng màu, chế độ, kiểu tháng âm, đầu tuần, múi giờ, ngôn ngữ, tab mở đầu); đóng DataStore bằng cách hủy scope, mở instance mới trên cùng tệp và xác nhận khôi phục đủ; 8 bảng màu có nhãn và màu sáng/tối riêng; mặc định múi giờ Asia/Ho_Chi_Minh.
+- `ThemeAndFormatTest` (Robolectric + Compose): `CalendarTheme` áp dụng đúng màu chính sáng khi chọn Đỏ son/Sáng và màu tối khi đổi Tím Huế/Tối, nền đổi theo; tên tháng âm số và truyền thống (Giêng/Tư/Chạp), tiêu đề ngày âm đổi theo cài đặt; đầu tuần Thứ Hai giữ offset cũ, đầu tuần Chủ nhật đặt CN đầu cột và ngày 01/09/2024 vào ô đầu; lưới tháng render không lỗi ở cỡ chữ 2x và khung dọc 320×640 lẫn ngang 640×320.
+- `SettingsUiTest` bổ sung: bấm từng bảng màu/chế độ/kiểu tháng/đầu tuần/múi giờ/ngôn ngữ/tab mở đầu gửi đúng callback; thông tin phiên bản, nhà phát triển hiển thị; mở hộp thoại Chính sách riêng tư và Giấy phép thư viện, đọc nội dung rồi đóng; đặt `LocalAppLanguage = ENGLISH` và phóng chữ 2x vẫn render tiêu đề Settings/Notifications/Appearance/Calendar settings/About.
+
+Chưa kiểm thử trên thiết bị thật: đổi màu và chữ lớn trong toàn bộ năm tab, xoay màn hình thật, khôi phục cấu hình sau khi Android dừng tiến trình, hành vi hệ thống khi đổi múi giờ thiết bị, nội dung tiếng Anh ngoài điều hướng/Cài đặt (bản 0.6 chưa dịch toàn bộ lịch/thời tiết/sự kiện).

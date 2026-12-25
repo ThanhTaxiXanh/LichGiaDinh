@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import java.time.Clock
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -80,16 +81,18 @@ class AndroidReminderScheduler(
     private val repository: EventRepository,
     private val store: ReminderSettingsStore,
     private val alarms: AlarmBackend,
-    private val clock: Clock
+    private val clock: Clock,
+    private val zoneProvider: () -> ZoneId = { VIETNAM_ZONE }
 ) : ReminderScheduler {
     private val mutex = Mutex()
 
     override suspend fun rescheduleAll() {
         mutex.withLock {
             val settings = store.current()
-            val now = clock.instant().atZone(VIETNAM_ZONE)
+            val zone = zoneProvider()
+            val now = clock.instant().atZone(zone)
             val events = repository.all()
-            val planned = ReminderPlanner.plan(events, settings, now)
+            val planned = ReminderPlanner.plan(events, settings, now, zone)
             settings.scheduledTokens.forEach { token ->
                 try {
                     alarms.cancel(token)

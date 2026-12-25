@@ -18,3 +18,7 @@ Preferences DataStore `calendar`: khóa `last_day` (Long, epochDay) lưu ngày c
 ## Cài đặt nhắc — DataStore `reminders`
 
 DataStore riêng `reminders` lưu `time_minutes` (Int, mặc định 480 = 08:00), `remind_first_day`, `remind_full_moon`, `remind_new_year_eve` (Boolean, mặc định false) và `scheduled_tokens` (tập chuỗi khóa nhắc đã lập). Tập khóa này cho phép bộ lập lịch hủy đúng PendingIntent cũ trước khi lập lại, kể cả sau khi tiến trình bị dừng hoặc thiết bị khởi động lại. Không lưu nội dung thông báo hay dữ liệu cá nhân ngoài máy.
+
+## Cài đặt giao diện và lịch — DataStore `settings`
+
+DataStore riêng `settings` lưu các khóa chuỗi: `palette` (mặc định `XANH_NGOC`), `theme_mode` (`SYSTEM`), `lunar_month_style` (`NUMBER`), `week_start` (`MONDAY`), `timezone` (`VIETNAM` = Asia/Ho_Chi_Minh UTC+7), `language` (`VIETNAMESE`), `start_tab` (`TODAY`). Giá trị thiếu hoặc tên enum hỏng được đọc an toàn về mặc định, không làm hỏng ứng dụng. Room schema vẫn là 4; không cần migration mới cho các cấu hình này. Dữ liệu khôi phục sau khi tiến trình bị dừng nhờ đọc lại DataStore; có kiểm thử ghi rồi mở DataStore mới trên cùng tệp bằng Robolectric.

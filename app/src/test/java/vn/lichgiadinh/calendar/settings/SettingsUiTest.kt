@@ -2,11 +2,18 @@ package vn.lichgiadinh.calendar.settings
 
 import android.Manifest
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -17,6 +24,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import vn.lichgiadinh.calendar.AppPalette
+import vn.lichgiadinh.calendar.AppThemeMode
 import vn.lichgiadinh.calendar.CalendarTheme
 
 @RunWith(RobolectricTestRunner::class)
@@ -92,5 +101,81 @@ class SettingsUiTest {
         }
         compose.onNodeWithText("Quyền thông báo: Đã cấp").assertExists()
         compose.onNodeWithText("Cho phép thông báo").assertDoesNotExist()
+    }
+
+    @Test
+    fun appearanceCalendarAndAboutControlsForwardCallbacksAndShowInfoDialogs() {
+        val paletteState = mutableListOf<AppPalette>()
+        val modeState = mutableListOf<AppThemeMode>()
+        var lunarStyle: LunarMonthStyle? = null
+        var weekStart: WeekStart? = null
+        var timezone: CalendarTimezone? = null
+        var language: AppLanguage? = null
+        var startTab: StartTab? = null
+        compose.setContent {
+            CalendarTheme {
+                SettingsScreen(
+                    state = SettingsUiState(loading = false),
+                    actions = SettingsActions(
+                        onPalette = { paletteState.add(it) },
+                        onThemeMode = { modeState.add(it) },
+                        onLunarMonthStyle = { lunarStyle = it },
+                        onWeekStart = { weekStart = it },
+                        onTimezone = { timezone = it },
+                        onLanguage = { language = it },
+                        onStartTab = { startTab = it }
+                    )
+                )
+            }
+        }
+        compose.onNodeWithTag("settings-palette-DO_SON").performScrollTo().performClick()
+        assertEquals(AppPalette.DO_SON, paletteState.single())
+        compose.onNodeWithTag("settings-theme-DARK").performScrollTo().performClick()
+        assertEquals(AppThemeMode.DARK, modeState.single())
+        compose.onNodeWithTag("settings-lunar-style-TRADITIONAL").performScrollTo().performClick()
+        assertEquals(LunarMonthStyle.TRADITIONAL, lunarStyle)
+        compose.onNodeWithTag("settings-week-start-SUNDAY").performScrollTo().performClick()
+        assertEquals(WeekStart.SUNDAY, weekStart)
+        compose.onNodeWithTag("settings-timezone-SYSTEM").performScrollTo().performClick()
+        assertEquals(CalendarTimezone.SYSTEM, timezone)
+        compose.onNodeWithTag("settings-language-ENGLISH").performScrollTo().performClick()
+        assertEquals(AppLanguage.ENGLISH, language)
+        compose.onNodeWithTag("settings-start-tab-CALENDAR").performScrollTo().performClick()
+        assertEquals(StartTab.CALENDAR, startTab)
+        compose.onNodeWithText("Phiên bản", substring = true).assertExists()
+        compose.onNodeWithText("Nhà phát triển: ThanhTaxiXanh").assertExists()
+        compose.onNodeWithTag("settings-privacy").performScrollTo().performClick()
+        compose.onNodeWithText("Không cần tài khoản", substring = true).assertExists()
+        compose.onNodeWithText("Đóng").performClick()
+        compose.onNodeWithTag("settings-licenses").performScrollTo().performClick()
+        compose.onNodeWithText("Apache License 2.0", substring = true).assertExists()
+        compose.onNodeWithText("Đóng").performClick()
+    }
+
+    @Test
+    fun englishLanguageAndLargeFontRenderSettingsScreen() {
+        compose.setContent {
+            CalendarTheme {
+                CompositionLocalProvider(
+                    LocalAppLanguage provides AppLanguage.ENGLISH,
+                    LocalDensity provides Density(1f, 2f)
+                ) {
+                    Box(Modifier.size(360.dp, 640.dp)) {
+                        SettingsScreen(
+                            state = SettingsUiState(
+                                loading = false,
+                                appSettings = AppSettings(language = AppLanguage.ENGLISH)
+                            ),
+                            actions = SettingsActions()
+                        )
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Settings").assertExists()
+        compose.onNodeWithText("Notifications").assertExists()
+        compose.onNodeWithText("Appearance").assertExists()
+        compose.onNodeWithText("Calendar settings").assertExists()
+        compose.onNodeWithText("About").assertExists()
     }
 }

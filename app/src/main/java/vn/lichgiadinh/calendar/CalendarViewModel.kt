@@ -21,6 +21,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.lichgiadinh.calendar.events.Event
 import vn.lichgiadinh.calendar.events.EventRepository
+import vn.lichgiadinh.calendar.settings.AppSettings
+import vn.lichgiadinh.calendar.settings.AppSettingsStore
+import vn.lichgiadinh.calendar.settings.ZoneAwareClock
 
 internal data class CalendarUiState(
     val page: CalendarPage? = null,
@@ -33,12 +36,14 @@ internal data class CalendarUiState(
 class CalendarViewModel(
     private val repository: CalendarRepository,
     private val saved: SavedStateHandle,
-    private val eventRepository: EventRepository
+    private val eventRepository: EventRepository,
+    private val appSettingsStore: AppSettingsStore
 ) : ViewModel() {
     private val current = MutableStateFlow(CalendarUiState())
     internal val state = current.asStateFlow()
     private var holidays = bundledHolidays
     private var events: List<Event> = emptyList()
+    private var appSettings = AppSettings()
     private fun minute() = LocalDateTime.now(repository.clock).truncatedTo(ChronoUnit.MINUTES)
     private var observed = minute()
     private var selection = observed.toLocalDate().inRange()
@@ -56,6 +61,18 @@ class CalendarViewModel(
                 .collect { list ->
                     events = list
                     current.update { it.copy(eventsFailed = false) }
+                    show()
+                }
+        }
+        viewModelScope.launch {
+            appSettingsStore.settings
+                .catch { error ->
+                    if (error is CancellationException) throw error
+                }
+                .collect { settings ->
+                    appSettings = settings
+                    (repository.clock as? ZoneAwareClock)?.setZone(settings.zoneId())
+                    refresh()
                     show()
                 }
         }
@@ -121,7 +138,15 @@ class CalendarViewModel(
         render = viewModelScope.launch {
             try {
                 val page = withContext(Dispatchers.Default) {
-                    CalendarPage(now.toLocalDate().inRange(), date, holidays, now.toLocalTime(), events)
+                    CalendarPage(
+                        today = now.toLocalDate().inRange(),
+                        selected = date,
+                        holidays = holidays,
+                        clockTime = now.toLocalTime(),
+                        events = events,
+                        weekStart = appSettings.weekStart,
+                        lunarMonthStyle = appSettings.lunarMonthStyle
+                    )
                 }
                 current.update { it.copy(page = page, loadFailed = false) }
             } catch (cancelled: CancellationException) {
