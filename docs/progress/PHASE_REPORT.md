@@ -156,3 +156,22 @@ Thêm mục Thông tin ứng dụng hiển thị tên, phiên bản lấy từ p
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17838569717): ZIP 91.381 byte.
 
 Giới hạn: kiểm thử bằng Robolectric/JVM, chưa kiểm thử trên điện thoại thật việc khôi phục sau khi Android dừng tiến trình, xoay màn hình thật, đổi múi giờ thiết bị hay đổi màu/chữ lớn trên toàn bộ năm tab; chưa có ảnh chụp giao diện thật. English mới áp dụng cho điều hướng và Cài đặt. Chưa làm widget. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
+
+
+
+## Mốc tuổi và ngũ hành — 0.7.0 (7)
+
+Đã thêm module thuần Kotlin JVM `astrology-engine` (phụ thuộc `calendar-engine`, không dùng Android, không gọi mạng) chứa `AstrologyEngine` với quy tắc: ngày sinh dương hợp lệ 01/01/1900 đến hôm nay (không quá 2100), năm sinh âm 1900 đến năm âm hiện tại; năm âm sinh từ ngày dương lấy qua lịch Việt Nam UTC+7 nên sinh trước Tết thuộc năm âm trước; tuổi dương là số năm tròn theo ngày sinh dương; tuổi mụ = năm âm hiện tại − năm âm sinh + 1, tăng từ Tết; chỉ nhập năm sinh âm thì tuổi dương là ước tính; Can Chi (Giáp Tý ứng năm 4, chu kỳ 60), con giáp Việt (Mão–Mèo), ngũ hành và tên nạp âm theo bảng 30 cặp/60 năm; tam hợp, lục hợp, tương xung theo 12 chi. Quy tắc được ghi rõ trong `docs/specifications/ASTROLOGY.md`.
+
+Đã thêm `BirthProfileStore` DataStore `birth` lưu riêng ngày sinh dương hoặc năm sinh âm (lưu loại này xóa khóa loại kia), `SettingsViewModel` nạp thêm luồng tuổi, tính lại kết quả khi đổi múi giờ và chỉ tắt trạng thái đang tải khi cả ba nguồn xong. Màn Cài đặt có thẻ "Tuổi của bạn" trước "Thông tin ứng dụng": chọn Ngày sinh dương (hộp thoại chọn ngày Material3) hoặc Năm sinh âm (ô số), lưu cục bộ và hiển thị tuổi dương, tuổi mụ, Can Chi, con giáp, ngũ hành nạp âm, tam hợp, lục hợp, tương xung, ngày sinh âm quy đổi và ghi chú quy tắc; mọi chuỗi mới hỗ trợ English. Cập nhật chính sách riêng tư nêu rõ thông tin tuổi chỉ lưu trên máy. Nâng phiên bản 0.7.0 (7), User-Agent `LichGiaDinh/0.7.0 (Android)`; Room vẫn schema 4.
+
+Đã thêm 10 kiểm thử: 8 kiểm thử JVM `AstrologyTest` (ranh giới Tết 28/01/2025 và 29/01/2025, phân biệt tuổi dương/tuổi mụ, ước tính tuổi dương từ năm âm, Can Chi/con giáp/nạp âm cho 1984, 2023, 2025, 2026, bảng tam hợp/lục hợp/tương xung, đủ 12 chi có đối tác phân biệt, từ chối dữ liệu sai, giữ ngày sinh âm), 1 kiểm thử Robolectric `BirthProfileStoreTest` lưu/khôi phục DataStore dương và âm qua instance mới, và 1 kiểm thử Compose `SettingsUiTest` hiển thị kết quả tuổi và gửi đúng ngày sinh dương/năm sinh âm. Workflow chạy thêm `:astrology-engine:test` và kiểm tra báo cáo ba module.
+
+### Android CI #14 — 0.7.0 (7), đạt
+
+[Job 160029876705](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838/job/160029876705) của commit `62a388f` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine`, 8 ca `astrology-engine` và 83 ca `app` (100 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/version 0.7.0 (7)/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838/artifacts/17840198163): ZIP 11.207.488 byte chứa `LichGiaDinh-debug.apk` 11.690.853 byte; SHA-256 APK `d2725635cf0359e5371b1e64e015c039c183c936f3c4003f7aa7fc62d414886a`; SHA-256 ZIP `c459932b7871b6134733cc617f1e319317aa6b4ad93c7158c031c768ac884c4c`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838/artifacts/17840877397): ZIP 101.154 byte.
+
+Giới hạn: kiểm thử bằng JVM/Robolectric, chưa kiểm thử trên điện thoại thật hộp thoại chọn ngày Material3, bàn phím số thực tế, xoay màn hình khi hộp thoại mở, đổi ngày hiện tại qua Tết khi ứng dụng đang mở, hay xác nhận bằng bắt gói mạng rằng thông tin tuổi không được gửi đi (mã nguồn không có lời gọi mạng nào trong module và luồng lưu trữ). English vẫn chỉ áp dụng cho điều hướng và Cài đặt. Chưa có widget. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.

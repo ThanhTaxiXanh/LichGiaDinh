@@ -6,6 +6,10 @@
 
 Phiên bản nguồn 0.7.0 (7). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.7.0 bổ sung module `astrology-engine`, mục Tuổi của bạn lưu DataStore `birth`; Room vẫn schema 4.
 
+## Bản 0.7.0 (7) đã xác minh trên CI
+
+[Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838/artifacts/17840198163) (ZIP 11.207.488 byte, SHA-256 `c459932b7871b6134733cc617f1e319317aa6b4ad93c7158c031c768ac884c4c`) và giải nén để lấy `LichGiaDinh-debug.apk` (11.690.853 byte, SHA-256 `d2725635cf0359e5371b1e64e015c039c183c936f3c4003f7aa7fc62d414886a`). [Android CI #14](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838) trên `62a388f` đạt 100/100 kiểm thử (9 engine, 8 astrology-engine, 83 app gồm 2 ca mới cho Tuổi của bạn), lint và xác minh APK. Bản này thêm mục Tuổi của bạn (ngày sinh dương/năm sinh âm, tuổi dương và tuổi mụ, Can Chi, con giáp, ngũ hành nạp âm, tam hợp, lục hợp, tương xung) lưu cục bộ, không gửi dữ liệu sinh qua mạng; chưa kiểm thử hộp thoại chọn ngày, bàn phím số hay lưu dữ liệu trên thiết bị thật. [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838/artifacts/17840877397) (ZIP 101.154 byte).
+
 ## Bản 0.6.0 (6) đã xác minh trên CI
 
 [Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17839407540) và giải nén để lấy `LichGiaDinh-debug.apk` (11.658.026 byte, SHA-256 `74570b1ef89f4204fa402864c0c809143feb2bda0d521e14f5e936c9a1796c94`). [Android CI #13](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385) trên `a3ffc54` đạt 90/90 kiểm thử (9 engine, 81 app gồm 18 ca Compose Robolectric), lint và xác minh APK. Bản này thêm 8 bảng màu, sáng/tối, cấu hình lịch/ngôn ngữ/tab mở đầu và thông tin ứng dụng; chưa kiểm thử khôi phục tiến trình, xoay màn hình hay đổi màu trên thiết bị thật. [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17838569717).
