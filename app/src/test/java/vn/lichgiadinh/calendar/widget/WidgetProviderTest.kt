@@ -153,11 +153,12 @@ class WidgetProviderTest {
         val expected = ZonedDateTime.of(2025, 1, 30, 0, 0, 30, 0, zone)
             .toInstant().toEpochMilli()
         assertEquals(expected, trigger)
+        val scheduledTrigger = nextMidnightMillis(zone)
         scheduleMidnight(application, zone)
         val alarmManager = application.getSystemService(AlarmManager::class.java)
         val scheduled = Shadows.shadowOf(alarmManager).peekNextScheduledAlarm()
         assertNotNull(scheduled)
-        assertEquals(trigger, scheduled!!.triggerAtTime)
+        assertEquals(scheduledTrigger, scheduled!!.triggerAtTime)
         cancelMidnight(application)
         assertEquals(null, Shadows.shadowOf(alarmManager).peekNextScheduledAlarm())
     }
