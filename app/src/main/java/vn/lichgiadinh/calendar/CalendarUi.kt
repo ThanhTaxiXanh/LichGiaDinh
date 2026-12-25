@@ -30,6 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun CalendarApp(model: CalendarViewModel) {
@@ -101,8 +102,10 @@ private fun CalendarScreen(page: CalendarPage, month: Boolean, select: (LocalDat
             }
         )
     }
+    val scroll = rememberScrollState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(
-        Modifier.fillMaxSize().then(swipe).verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+        Modifier.fillMaxSize().then(swipe).verticalScroll(scroll).padding(vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -113,7 +116,12 @@ private fun CalendarScreen(page: CalendarPage, month: Boolean, select: (LocalDat
             }
         }
         if (month) MonthGrid(page, select) else DateCard(page, step)
-        Details(page.details, month)
+        if (!month) HourSchedule(page.almanac)
+        Details(page.details, month, if (month) null else page.almanac)
+        if (!month) OccasionList(page.almanac) { date ->
+            select(date)
+            scope.launch { scroll.scrollTo(0) }
+        }
     }
 }
 
@@ -157,7 +165,7 @@ private fun DateCard(page: CalendarPage, step: (Long) -> Unit) {
 }
 
 @Composable
-private fun Details(day: DayDetails, month: Boolean) {
+private fun Details(day: DayDetails, month: Boolean, almanac: Almanac?) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (month) {
@@ -169,12 +177,22 @@ private fun Details(day: DayDetails, month: Boolean) {
         } else if (month) Text("Không có ngày lễ trong danh mục.", color = colors.onSurfaceVariant)
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Can Chi", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                day.canChi.forEach { (label, name) ->
+                Text(if (almanac == null) "Can Chi" else "Can Chi và tiết khí", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                val rows = if (almanac == null) day.canChi else day.canChi + listOf(
+                    "Tiết khí" to almanac.term,
+                    "Tuổi hợp" to almanac.relations.compatible.joinToString(", "),
+                    "Tuổi xung" to almanac.relations.conflicting
+                )
+                rows.forEach { (label, name) ->
                     Row(Modifier.fillMaxWidth()) {
                         Text(label, Modifier.weight(1f), color = colors.onSurfaceVariant)
                         Text(name, Modifier.weight(1.6f), textAlign = TextAlign.End, fontWeight = FontWeight.Medium)
                     }
+                }
+                almanac?.transition?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.primary) }
+                if (almanac != null) {
+                    Text("Tuổi theo tam hợp và lục xung của chi ngày.", style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant)
                 }
                 HorizontalDivider(color = colors.surfaceVariant)
                 Text("Tháng ${day.lunar.month}${if (day.lunar.leap) " nhuận" else ""} âm lịch có ${day.lunarMonth.length} ngày.",

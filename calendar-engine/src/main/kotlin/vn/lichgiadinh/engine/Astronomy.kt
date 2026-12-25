@@ -64,15 +64,17 @@ internal object Astronomy {
     }
 
     // Apparent solar longitude in 30-degree sectors at the start of a Vietnamese day.
-    private fun sector(day: LocalDate): Int {
-        val tt = day.toEpochDay() + unixNoon - 0.5 - offset + deltaT(day.year.toDouble()) / 86400
+    private fun sector(day: LocalDate) = floor(solarLongitude(day, 0) / 30).toInt()
+
+    fun solarLongitude(day: LocalDate, minuteOfDay: Int): Double {
+        val tt = day.toEpochDay() + unixNoon - 0.5 - offset + deltaT(day.year.toDouble()) / 86400 + minuteOfDay / 1440.0
         val t = (tt - 2451545.0) / 36525
         val mean = 280.46646 + t * (36000.76983 + 0.0003032 * t)
         val m = 357.52911 + t * (35999.05029 - 0.0001537 * t)
         val center = (1.914602 - t * (0.004817 + 0.000014 * t)) * sine(m) +
             (0.019993 - 0.000101 * t) * sine(2 * m) + 0.000289 * sine(3 * m)
         val longitude = mean + center - 0.00569 - 0.00478 * sine(125.04 - 1934.136 * t)
-        return floor(((longitude % 360 + 360) % 360) / 30).toInt()
+        return (longitude % 360 + 360) % 360
     }
 
     // Find the first new moon after the winter solstice in local calendar days.

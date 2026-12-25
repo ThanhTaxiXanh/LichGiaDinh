@@ -15,3 +15,10 @@ Kiểm tra độ dài tháng, đầu cuối tháng, ngày không hợp lệ, Can
 ## Thiết bị
 
 Mở ở chế độ máy bay, chuyển cả hai chiều qua Tết, thử tháng 2 nhuận, so thứ và rằm, chạm ngày lễ rồi chuyển tab và quay về hôm nay. Kiểm tra nút ở hai biên, xoay màn hình, phóng chữ 1,3 và 2 lần, TalkBack, khôi phục tiến trình, đổi múi giờ máy và qua nửa đêm UTC+7. Không đánh dấu đạt nếu chưa có bằng chứng.
+
+
+## Giờ và tiết khí — 0.2
+
+`calendar-engine/AlmanacTest` kiểm tra cả 12 chi ngày, từng đầu và cuối giờ, Tý qua 23:00 và 00:00, thứ tự giờ tốt qua ngày, tam hợp và lục xung. `terms2025.csv` ghi 24 mốc UTC+7: 12 trung khí từ [HKO Almanac 2025](https://www.hko.gov.hk/en/gts/astron2025/files/2025SolarTerms24.pdf) trừ một giờ so với HKT; 12 tiết còn lại từ [Hà Lạc](https://halac.vn/tiet-khi/nam-2025). So tên, ngày, trước/sau giao tiết và sai lệch tối đa 20 phút cho mô hình kinh độ xấp xỉ. Không suy rộng dung sai này cho mọi năm.
+
+`app/AlmanacTest` kiểm tra ngày giao thừa, đếm ngược trùng dịp, đổi giờ/tiết, tháng nhuận, ngày cuối dải và giữ ngày duyệt khi qua nửa đêm. Kiểm tra Android: vuốt khỏi ngày thực phải mất chỉ báo hiện tại; chạm dịp, đóng hoặc chọn Xem ngày; theo dõi từ 22:59 qua 23:00 rồi 00:00 UTC+7; thử chữ lớn và xoay máy.

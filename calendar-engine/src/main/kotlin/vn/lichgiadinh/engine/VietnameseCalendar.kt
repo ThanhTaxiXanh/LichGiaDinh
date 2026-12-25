@@ -41,13 +41,14 @@ object VietnameseCalendar {
 
 object CanChi {
     private val stems = listOf("Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý")
-    private val branches = listOf("Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi")
+    internal val branches = listOf("Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi")
+    internal fun dayBranchIndex(date: LocalDate) = ((date.toEpochDay() + 2440589) % 12).toInt()
     private fun pair(stem: Int, branch: Int) = "${stems[stem % 10]} ${branches[branch % 12]}"
 
     fun year(lunarYear: Int) = pair(lunarYear + 6, lunarYear + 8)
     fun month(date: LunarDate) = pair(date.year * 12 + date.month + 3, date.month + 1)
     fun day(date: LocalDate): String {
         val julian = date.toEpochDay().toInt() + 2440588
-        return pair(julian + 9, julian + 1)
+        return pair(julian + 9, dayBranchIndex(date))
     }
 }

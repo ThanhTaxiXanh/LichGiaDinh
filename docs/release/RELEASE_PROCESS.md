@@ -4,7 +4,7 @@
 2. Ở Artifacts tải `LichViet-debug` và giải nén. `android-reports` chứa kết quả kiểm thử và lint. Không cài bản từ nguồn khác.
 3. Trên Android 8 trở lên, chạm `LichViet-debug.apk`. Nếu được hỏi, chỉ bật quyền cài từ nguồn này cho trình quản lý tệp trong lúc cài rồi tắt lại. Mở Lịch Gia Đình khi đang tắt mạng.
 
-Phiên bản nguồn 0.1.0 (1). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play.
+Phiên bản nguồn 0.2.0 (2). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play.
 
 ## Bản đã xác minh
 

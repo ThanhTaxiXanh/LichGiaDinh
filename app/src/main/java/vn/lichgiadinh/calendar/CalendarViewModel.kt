@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,9 +32,9 @@ class CalendarViewModel(
     private val current = MutableStateFlow(CalendarUiState())
     internal val state = current.asStateFlow()
     private var holidays = bundledHolidays
-    private fun today() = LocalDate.now(repository.clock).inRange()
-    private var observed = today()
-    private var selection = observed
+    private fun minute() = LocalDateTime.now(repository.clock).truncatedTo(ChronoUnit.MINUTES)
+    private var observed = minute()
+    private var selection = observed.toLocalDate().inRange()
     private var render: Job? = null
     private var write: Job? = null
 
@@ -46,31 +48,36 @@ class CalendarViewModel(
                 current.update { it.copy(fallback = true) }
                 bundledHolidays
             }
-            val restored = saved.get<Long>("day") ?: repository.restore(observed)
+            val today = observed.toLocalDate().inRange()
+            val restored = saved.get<Long>("day") ?: repository.restore(today)
             selection = restored?.takeIf { it in firstDay.toEpochDay()..lastDay.toEpochDay() }
-                ?.let(LocalDate::ofEpochDay) ?: observed
-            refresh()
+                ?.let(LocalDate::ofEpochDay) ?: today
             show()
             while (isActive) {
-                delay(30_000)
                 refresh()
+                delay(60_000L - Math.floorMod(repository.clock.millis(), 60_000L))
             }
         }
     }
 
     fun refresh() {
-        val now = today()
+        val now = minute()
         if (now == observed) return
-        val followsToday = selection == observed
+        val previous = observed.toLocalDate().inRange()
+        val today = now.toLocalDate().inRange()
         observed = now
-        select(if (followsToday) now else selection)
+        if (previous != today) {
+            select(selectionAfterMidnight(selection, previous, today))
+        } else if (selection == today) {
+            show()
+        }
     }
 
     fun select(day: LocalDate) {
         selection = day.inRange()
         saved["day"] = selection.toEpochDay()
         val value = selection
-        val opened = observed
+        val opened = observed.toLocalDate().inRange()
         write?.cancel()
         write = viewModelScope.launch {
             try {
@@ -83,7 +90,7 @@ class CalendarViewModel(
         show()
     }
 
-    fun returnToday() = select(today())
+    fun returnToday() = select(minute().toLocalDate())
 
     fun step(days: Long) = select(selection.plusDays(days))
 
@@ -93,7 +100,9 @@ class CalendarViewModel(
         val now = observed
         render = viewModelScope.launch {
             try {
-                val page = withContext(Dispatchers.Default) { CalendarPage(now, date, holidays) }
+                val page = withContext(Dispatchers.Default) {
+                    CalendarPage(now.toLocalDate().inRange(), date, holidays, now.toLocalTime())
+                }
                 current.update { it.copy(page = page, loadFailed = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled

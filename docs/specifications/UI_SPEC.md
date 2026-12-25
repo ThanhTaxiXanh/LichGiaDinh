@@ -10,3 +10,8 @@ Cơ sở: đặc tả chữ, không khẳng định đã đối chiếu hình �
 - FIRST VIEWPORT: tên ứng dụng và hành động về hôm nay; thứ, số ngày lớn giữa hai mũi tên, tháng năm và dòng âm lịch tách bằng đường kẻ. Can Chi, độ dài tháng và dịp trong ngày ở dưới. Chuyển giữa hai màn hình bằng điều hướng gốc Android.
 - FORM: bố cục theo yêu cầu, không tạo phương án thay thế. seed: none (unavailable).
 - FINISH: kiểm tra màn hình thật hoặc giả lập, chữ lớn, xoay và vùng an toàn trước khi xác nhận hiển thị.
+
+
+## Tra giờ trong Hôm nay
+
+Sau thẻ ngày, hiện giờ Việt Nam và giờ hoàng đạo kế tiếp trước lưới giờ. Lưới co từ bốn xuống một cột theo chiều rộng và cỡ chữ; ghi đầy đủ trạng thái thay vì chỉ dựa vào màu. Tô nền ngọc đậm cho ô hiện tại, nền nhạt cho giờ hoàng đạo. Thẻ Can Chi bổ sung tiết khí và tuổi hợp/xung. Các dịp sắp tới là dòng điều hướng kèm ngày và đếm ngược, mở hộp thoại chi tiết có Đóng và Xem ngày.

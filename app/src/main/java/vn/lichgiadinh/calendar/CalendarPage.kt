@@ -10,6 +10,10 @@ internal val lastDay = LocalDate.of(2100, 12, 31)
 internal fun LocalDate.inRange() = coerceIn(firstDay, lastDay)
 internal fun LocalDate.shiftMonth(delta: Long) = plusMonths(delta).inRange()
 
+internal fun Holiday.matches(solar: LocalDate, moon: vn.lichgiadinh.engine.LunarDate) =
+    if (lunar) !moon.leap && moon.month == month && moon.day == day
+    else solar.monthValue == month && solar.dayOfMonth == day
+
 internal class DayDetails(val solar: LocalDate, holidays: List<Holiday>) {
     val lunar = VietnameseCalendar.solarToLunar(solar)
     val lunarMonth = VietnameseCalendar.lunarMonth(lunar.year, lunar.month, lunar.leap)
@@ -23,15 +27,18 @@ internal class DayDetails(val solar: LocalDate, holidays: List<Holiday>) {
         15 -> "Ngày rằm"
         else -> null
     }
-    val occasions = holidays.filter {
-        if (it.lunar) !lunar.leap && lunar.month == it.month && lunar.day == it.day
-        else solar.monthValue == it.month && solar.dayOfMonth == it.day
-    }.map { it.title }
+    val occasions = holidays.filter { it.matches(solar, lunar) }.map { it.title }
     val labels = listOfNotNull(moon) + occasions
     val description = (listOf(solarTitle, "Âm lịch: $lunarTitle") + labels).joinToString(", ")
 }
 
-internal class CalendarPage(val today: LocalDate, val selected: LocalDate, holidays: List<Holiday>) {
+internal class CalendarPage(
+    val today: LocalDate,
+    val selected: LocalDate,
+    holidays: List<Holiday>,
+    clockTime: java.time.LocalTime = java.time.LocalTime.NOON
+) {
+    val almanac = Almanac(selected, today.atTime(clockTime), holidays)
     val month = YearMonth.from(selected)
     private val offset = month.atDay(1).dayOfWeek.value - 1
     private val days = List(month.lengthOfMonth()) { DayDetails(month.atDay(it + 1), holidays) }

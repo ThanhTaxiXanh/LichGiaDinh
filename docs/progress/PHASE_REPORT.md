@@ -61,3 +61,10 @@ Trước khi đẩy mã, GitHub Actions báo 0 lần chạy và chưa có APK. P
 ### Phạm vi xác minh và giới hạn còn lại
 
 Mốc lịch ngoại tuyến đã triển khai đủ hai màn hình, tính lịch và lưu trữ; build, test, lint và APK đạt theo điều kiện của mốc. Chưa có kiểm thử instrumentation/UI chạy trên emulator, ảnh màn hình hay cài đặt và khôi phục tiến trình trên điện thoại thật. Vì vậy không tuyên bố đã kiểm thử thiết bị thật hoặc độ chính xác tuyệt đối ngoài các mốc đã đối chiếu. Không đọc được khung hình video, nên giao diện xanh ngọc dựa trên đặc tả chữ. CI còn cảnh báo Node.js 20 và `gradlew` thiếu bit thực thi (action tự cấp quyền); cả hai không làm thất bại bản dựng. Các mốc khác chưa được thực hiện.
+
+## Mốc giờ hoàng đạo và tiết khí — 0.2.0 (2)
+
+Đã thêm `ChineseHour`, `AuspiciousHours`, `DayRelations`, `SolarTerms`, thẻ giờ hiện tại/kế tiếp và lưới 12 giờ, tiết khí cùng tuổi hợp/xung ở Can Chi, danh sách dịp gần nhất kèm hộp thoại chi tiết và nút xem ngày. Ứng dụng tính lại thẻ Hôm nay mỗi phút, đổi bảng giờ từ 23:00 và đổi ngày lúc 00:00 UTC+7; khi đang duyệt ngày khác không hiển thị giờ hiện hành. Bảng quy tắc tham chiếu hai nguồn Việt Nam, xem ARCHITECTURE và TEST_PLAN. Thẻ giờ mới nằm ngay dưới thẻ ngày.
+
+Đã thêm 4 kiểm thử engine và 4 kiểm thử app (tổng dự kiến 16 ca). Kiểm tra toán độc lập bằng JavaScript trên 24 mốc năm 2025 cho sai lệch lớn nhất 13 phút, đều cùng ngày; đây không phải chạy bộ kiểm thử dự án. Chưa có bằng chứng biên dịch, lint, JUnit hay APK 0.2.0 trên GitHub Actions tại thời điểm ghi mục này; cần đưa lên nhánh `main` và kiểm tra kết quả thực tế. Chưa chạy emulator hay thiết bị thật, chưa xác minh giao diện bằng ảnh. Không thực hiện mốc khác.
+

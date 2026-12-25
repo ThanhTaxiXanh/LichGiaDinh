@@ -1,6 +1,6 @@
 # Lịch Gia Đình
 
-Ứng dụng Android tiếng Việt, package `vn.lichgiadinh.calendar`. Phạm vi 0.1.0 là tra ngày âm dương và lịch tháng ngoại tuyến, không tài khoản hay quyền mạng. Phiên bản dự kiến không phải chứng nhận đã phát hành.
+Ứng dụng Android tiếng Việt, package `vn.lichgiadinh.calendar`. Phạm vi 0.2.0 gồm lịch âm dương, giờ hoàng đạo, tiết khí và đếm ngược các dịp trong lịch, không tài khoản hay quyền mạng. Phiên bản dự kiến không phải chứng nhận đã phát hành.
 
 - [Đặc tả](docs/specifications/FEATURES.md) · [Giao diện](docs/specifications/UI_SPEC.md)
 - [Kiến trúc](docs/architecture/ARCHITECTURE.md) · [Dữ liệu](docs/architecture/DATABASE.md)
