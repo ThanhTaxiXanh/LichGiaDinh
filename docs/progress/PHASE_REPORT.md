@@ -175,3 +175,22 @@ Giới hạn: kiểm thử bằng Robolectric/JVM, chưa kiểm thử trên đi�
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51765352838/artifacts/17840877397): ZIP 101.154 byte.
 
 Giới hạn: kiểm thử bằng JVM/Robolectric, chưa kiểm thử trên điện thoại thật hộp thoại chọn ngày Material3, bàn phím số thực tế, xoay màn hình khi hộp thoại mở, đổi ngày hiện tại qua Tết khi ứng dụng đang mở, hay xác nhận bằng bắt gói mạng rằng thông tin tuổi không được gửi đi (mã nguồn không có lời gọi mạng nào trong module và luồng lưu trữ). English vẫn chỉ áp dụng cho điều hướng và Cài đặt. Chưa có widget. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
+
+
+
+## Mốc đọc và cá nhân hóa văn khấn — 0.8.0 (8)
+
+Đã thêm gói `prayers` trong app với tám bài khấn cổ truyền có cấu trúc (gia tiên mùng 1 và rằm, ngày giỗ, Ông Công Ông Táo, giao thừa ngoài trời, mùng 1 Tết, Rằm tháng Giêng, Rằm tháng Bảy, tiết Thanh minh), mỗi bài gồm lời khai lễ, nội dung khấn, lễ vật gợi ý, ghi chú và nguồn. Nội dung do dự án biên soạn rút gọn từ mẫu văn khấn cổ truyền, không chép nguyên văn nguồn có bản quyền; nguồn và quy tắc ghi trong `docs/specifications/PRAYERS.md`. `PrayerEngine` thuần Kotlin: khớp dịp theo lịch âm và tiết khí Thanh minh, tìm kiếm không phân biệt dấu tiếng Việt, điền tự động ngày âm, ngày dương, năm Can Chi và câu xưng danh từ tên chủ lễ/địa chỉ; khi thiếu một hoặc cả hai trường thì lược bỏ gọn, không còn ký hiệu mẫu. Toàn bộ hoạt động ngoại tuyến, không gửi dữ liệu khấn qua mạng.
+
+Đã thêm `PrayerStore` DataStore `prayer` lưu tên chủ lễ và địa chỉ (cắt khoảng trắng), `PrayerViewModel` giữ ngày chọn, từ khóa tìm kiếm, chi tiết và hộp thoại thông tin khấn, `CalendarApplication`/`MainActivity` nối store và ViewModel. Trên Hôm nay có thẻ Văn khấn hiển thị dịp phù hợp ngày đang chọn và mở màn `prayers` (năm tab chính giữ nguyên); màn Văn khấn có chọn ngày trước/sau/hôm nay, tìm kiếm, danh sách tám bài, chi tiết đã điền, nút Sao chép (ClipboardManager) và Chia sẻ (ACTION_SEND văn bản), hộp thoại Thông tin khấn. Cập nhật chính sách riêng tư, tài liệu đặc tả/kiến trúc/dữ liệu/giao diện; nâng phiên bản 0.8.0 (8), User-Agent `LichGiaDinh/0.8.0 (Android)`; Room vẫn schema 4.
+
+Đã thêm 14 kiểm thử: 6 kiểm thử JVM `PrayerEngineTest` (cấu trúc 8 bài và ký hiệu mẫu hợp lệ, tìm kiếm có/không dấu và rỗng, khớp dịp âm lịch/Tết/giao thừa/Táo quân/Thanh minh, điền ngày âm dương Can Chi và xưng danh, thiếu dữ liệu hồ sơ, tháng nhuận và kẹp phạm vi ngày), 1 kiểm thử Robolectric `PrayerStoreTest` lưu/khôi phục DataStore, 7 kiểm thử Compose `PrayerUiTest` (danh sách, dịp phù hợp, tìm kiếm và rỗng, chi tiết + sao chép clipboard, thiếu hồ sơ, hộp thoại thông tin, thẻ Hôm nay, Intent chia sẻ). Hai lần CI đầu của mốc đã bắt lỗi khai báo `PrayerActions` thiếu dấu `)` và hai ca kiểm thử (tìm kiếm nhiều từ khóa và ngày cuối năm âm 2024 chỉ có 29 ngày), đã sửa và chạy lại.
+
+### Android CI #17 — 0.8.0 (8), đạt
+
+[Job 160042461661](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51769265752/job/160042461661) của commit `b01f0a3` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine`, 8 ca `astrology-engine` và 97 ca `app` (114 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/version 0.8.0 (8)/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51769265752/artifacts/17842531700): ZIP 11.288.195 byte chứa `LichGiaDinh-debug.apk` 11.772.773 byte; SHA-256 APK `211ea5172eeaadd0c858b6e7fd09316a4dd8be94ccc602ac0dc3bfec93c8b0a2`; SHA-256 ZIP `68a119e42006a86ccf1311e16b9bb7d966fe28f497e70647870bc038c456a374`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51769265752/artifacts/17841882900): ZIP 108.472 byte.
+
+Giới hạn: kiểm thử bằng JVM/Robolectric, chưa kiểm thử trên điện thoại thật bàn phím và ô địa chỉ nhiều dòng, hộp chọn ứng dụng chia sẻ thật, clipboard hệ thống thực tế, xoay màn hình/chữ lớn trong màn Văn khấn hay bắt gói mạng xác nhận không gửi dữ liệu khấn (mã nguồn không gọi mạng trong luồng văn khấn). Nội dung bài khấn là tiếng Việt; English vẫn chỉ áp dụng cho điều hướng và Cài đặt. Chưa có widget. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
