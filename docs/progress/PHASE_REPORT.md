@@ -43,3 +43,8 @@ Ghi tài liệu kiến trúc, dữ liệu, giao diện, kiểm thử và phát h
 ## Xác minh mốc đầu
 
 GitHub Actions báo 0 lần chạy khi kiểm tra trước khi đưa thay đổi lên GitHub. Chưa có APK, kết quả build nền, test, lint, hoặc số liệu kích thước. Cần chạy Android CI trên commit chứa nguồn và workflow, đọc báo cáo, sửa lỗi nếu có và xác minh artifact `LichViet-debug.apk`. Không thực hiện các mốc khác.
+
+
+### CI lần 1 — a0ba1a1
+
+[Job 159946836313](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51739494084/job/159946836313) dừng trước khi biên dịch vì `setup-android@v3` yêu cầu gói SDK `tools` không tìm thấy. Không có kết quả test, lint hay APK ở lần này. Đã sửa `android-build.yml` dùng SDK có sẵn trên runner, chỉ cài thêm nền tảng 35 và Build Tools 35.0.0 khi thiếu. Bổ sung kiểm tra báo cáo JUnit của cả hai module và ghi số byte APK trong thông báo CI. Cần xác minh lại trên lần chạy mới.

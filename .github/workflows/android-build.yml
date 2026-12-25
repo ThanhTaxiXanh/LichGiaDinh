@@ -14,14 +14,37 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(find "$sdk_root/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -1)"
+          fi
+          test -x "$sdkmanager"
+          if [ ! -f "$sdk_root/platforms/android-35/android.jar" ] || [ ! -x "$sdk_root/build-tools/35.0.0/aapt" ]; then
+            "$sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile foundation
         run: bash gradlew :app:compileDebugKotlin --stacktrace
       - name: Unit tests
-        run: bash gradlew :calendar-engine:test :app:testDebugUnitTest --continue --stacktrace
+        run: |
+          bash gradlew :calendar-engine:test :app:testDebugUnitTest --continue --stacktrace
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          for module in ('calendar-engine', 'app'):
+              reports = pathlib.Path(module, 'build/test-results').glob('**/TEST-*.xml')
+              suites = [ET.parse(report).getroot() for report in reports]
+              counts = {key: sum(int(s.get(key, '0')) for s in suites) for key in ('tests', 'failures', 'errors', 'skipped')}
+              print(f'::notice title={module}::{counts}')
+              if not counts['tests'] or any(counts[k] for k in ('failures', 'errors', 'skipped')):
+                  raise SystemExit(f'Incomplete tests: {module}')
+          PY
       - name: Android lint
         run: bash gradlew :app:lintDebug --stacktrace
       - name: Build and verify installable debug APK
@@ -34,6 +57,7 @@ jobs:
           "$tools/aapt" dump badging LichViet-debug.apk > badging.txt
           grep -F "package: name='vn.lichgiadinh.calendar'" badging.txt
           grep -F "launchable-activity: name='vn.lichgiadinh.calendar.MainActivity'" badging.txt
+          echo "::notice title=APK::$(stat -c '%n: %s bytes' LichViet-debug.apk)"
           {
             head -1 badging.txt
             stat -c '%n: %s bytes' LichViet-debug.apk
