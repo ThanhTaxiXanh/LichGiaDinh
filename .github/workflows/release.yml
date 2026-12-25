@@ -1,7 +1,5 @@
 name: Release Build
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       build_release:
