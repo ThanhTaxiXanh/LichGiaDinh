@@ -6,6 +6,10 @@
 
 Phiên bản nguồn 0.6.0 (6). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.6.0 bổ sung bảng màu, sáng/tối, cấu hình lịch/ngôn ngữ/tab mở đầu, thông tin ứng dụng, lưu DataStore `settings`; Room vẫn schema 4.
 
+## Bản 0.6.0 (6) đã xác minh trên CI
+
+[Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17839407540) và giải nén để lấy `LichGiaDinh-debug.apk` (11.658.026 byte, SHA-256 `74570b1ef89f4204fa402864c0c809143feb2bda0d521e14f5e936c9a1796c94`). [Android CI #13](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385) trên `a3ffc54` đạt 90/90 kiểm thử (9 engine, 81 app gồm 18 ca Compose Robolectric), lint và xác minh APK. Bản này thêm 8 bảng màu, sáng/tối, cấu hình lịch/ngôn ngữ/tab mở đầu và thông tin ứng dụng; chưa kiểm thử khôi phục tiến trình, xoay màn hình hay đổi màu trên thiết bị thật. [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17838569717).
+
 ## Bản 0.5.0 (5) đã xác minh trên CI
 
 [Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850/artifacts/17839096429) và giải nén để lấy `LichGiaDinh-debug.apk` (11.608.874 byte, SHA-256 `cbd787c38cfb5242e12932ee302126e9e96af9b260d911e67d707baedfbf86f7`). [Android CI #12](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850) trên `e74218d` đạt 81/81 kiểm thử (9 engine, 72 app gồm 14 ca Compose Robolectric), lint và xác minh APK. Bản này thêm tab Cài đặt thông báo, nhắc sự kiện/mùng 1/rằm/giao thừa và migration Room 3→4; chưa kiểm thử quyền, báo thức, khởi động lại hay nâng cấp thật trên thiết bị. [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850/artifacts/17839053007).

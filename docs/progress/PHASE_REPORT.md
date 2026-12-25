@@ -137,3 +137,22 @@ Giới hạn: kiểm thử giao diện và Room chạy bằng Robolectric trên 
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51760995850/artifacts/17839053007): ZIP 87.000 byte.
 
 Giới hạn: kiểm thử chạy bằng Robolectric/JVM, chưa kiểm thử trên điện thoại thật các hộp thoại quyền thông báo Android 13+, quyền báo thức chính xác Android 12+, khởi động lại thiết bị, đổi giờ/múi giờ, tối ưu pin theo hãng, thời điểm thông báo thực tế hay nâng cấp Room schema 3→4. Chưa có giao diện cài đặt giao diện/lịch (mốc sau). CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
+
+
+
+## Mốc tùy chỉnh giao diện và lịch — 0.6.0 (6)
+
+Đã hoàn thiện điều hướng năm tab và Cài đặt gồm bốn thẻ cuộn: Thông báo, Giao diện, Cấu hình lịch, Thông tin ứng dụng. Thêm `Theme.kt` với 8 bảng màu (Đỏ son, Hổ phách, Hồng sen, Tím Huế, Xanh lam, Xanh ngọc, Xanh trúc, Nâu trầm) và ba chế độ Sáng/Tối/Theo hệ thống; scheme Material 3 được tạo từ màu chính, áp dụng cho thanh điều hướng, nút, thẻ, ngày chọn, biểu tượng và hộp thoại; thẻ ngày bỏ màu ngọc cố định để theo theme. Thêm `AppSettingsStore` DataStore `settings` lưu bảng màu, chế độ, kiểu tên tháng âm (số/truyền thống), thứ bắt đầu tuần (Thứ Hai/Chủ nhật), múi giờ (mặc định Asia/Ho_Chi_Minh UTC+7 hoặc Theo thiết bị), ngôn ngữ và tab mở đầu; `ZoneAwareClock` dùng chung để đổi múi giờ ảnh hưởng ngày/giờ hiện tại, sự kiện hôm nay và giờ nhắc. `CalendarPage`/`MonthGrid` áp dụng đầu tuần, vị trí Chủ nhật và tên tháng âm; `CalendarViewModel`/`EventViewModel` thu cài đặt để tính lại khi đổi; `CalendarApp` áp dụng theme, ngôn ngữ và chờ cài đặt tải xong mới chọn tab mở đầu.
+
+Thêm mục Thông tin ứng dụng hiển thị tên, phiên bản lấy từ package, nhà phát triển ThanhTaxiXanh, hộp thoại Chính sách riêng tư và Giấy phép thư viện; thêm tài liệu `PRIVACY.md`, `LICENSES.md`. Ngôn ngữ English được áp dụng cho điều hướng năm tab và toàn bộ màn Cài đặt; nội dung lịch/thời tiết/sự kiện chuyên sâu vẫn tiếng Việt trong bản 0.6 và được ghi rõ trong ứng dụng/tài liệu. Chưa có widget nên chưa áp dụng màu cho widget.
+
+Đã thêm 9 kiểm thử app: 2 kiểm thử lưu/khôi phục DataStore và 8 bảng màu, 5 kiểm thử theme/định dạng/đầu tuần/lưới tháng chữ lớn dọc-ngang/tab mở đầu, 2 kiểm thử Cài đặt cho callback bảng màu/cấu hình/hộp thoại và tiếng Anh + chữ lớn. Tổng thành 81 kiểm thử app và 9 engine.
+
+### Android CI #13 — 0.6.0 (6), đạt
+
+[Job 160024265252](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/job/160024265252) của commit `a3ffc54` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine` và 81 ca `app` (90 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/version 0.6.0 (6)/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17839407540): ZIP 11.173.779 byte chứa `LichGiaDinh-debug.apk` 11.658.026 byte; SHA-256 APK `74570b1ef89f4204fa402864c0c809143feb2bda0d521e14f5e936c9a1796c94`; SHA-256 ZIP `2f0acdc59bedcab8795b0197da4091c961bfedf392285bd3ac96bf74ec390bd6`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51763604385/artifacts/17838569717): ZIP 91.381 byte.
+
+Giới hạn: kiểm thử bằng Robolectric/JVM, chưa kiểm thử trên điện thoại thật việc khôi phục sau khi Android dừng tiến trình, xoay màn hình thật, đổi múi giờ thiết bị hay đổi màu/chữ lớn trên toàn bộ năm tab; chưa có ảnh chụp giao diện thật. English mới áp dụng cho điều hướng và Cài đặt. Chưa làm widget. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
