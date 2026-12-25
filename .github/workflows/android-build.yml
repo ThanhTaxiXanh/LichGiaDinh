@@ -34,7 +34,7 @@ jobs:
         run: bash gradlew :app:compileDebugKotlin --stacktrace
       - name: Unit tests
         run: |
-          bash gradlew :calendar-engine:test :app:testDebugUnitTest --continue --stacktrace
+          bash gradlew :calendar-engine:test :app:testDebugUnitTest --continue --console=plain
           python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
           for module in ('calendar-engine', 'app'):
