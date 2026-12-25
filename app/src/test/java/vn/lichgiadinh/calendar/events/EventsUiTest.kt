@@ -170,7 +170,7 @@ class EventsUiTest {
         assertEquals(EventRepeat.DAILY, repeat)
         compose.onNodeWithTag("event-save").performScrollTo().performClick()
         assertEquals(1, saved)
-        compose.onNodeWithContentDescription("Hủy").performClick()
+        compose.onNodeWithContentDescription("Hủy").performScrollTo().performClick()
         assertEquals(1, closed)
     }
 
