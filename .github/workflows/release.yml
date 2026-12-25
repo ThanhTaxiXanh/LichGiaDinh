@@ -1,7 +1,5 @@
 name: Release Build
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       build_release:
@@ -122,7 +120,7 @@ jobs:
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-          BUILD_RELEASE: ${{ github.event_name == 'push' && 'true' || inputs.build_release }}
+          BUILD_RELEASE: ${{ inputs.build_release }}
         run: |
           set -euo pipefail
           if [ "$BUILD_RELEASE" != "true" ]; then
