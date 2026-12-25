@@ -26,3 +26,7 @@ DataStore riêng `settings` lưu các khóa chuỗi: `palette` (mặc định `X
 ## Hồ sơ tuổi — DataStore `birth`
 
 DataStore riêng `birth` lưu `birth_kind` (`solar` hoặc `lunar`), `birth_solar_epoch_day` (Long) hoặc `birth_lunar_year` (Int). Lưu ngày dương xóa khóa năm âm và ngược lại. Không lưu dữ liệu suy diễn như Can Chi/nạp âm; các giá trị này tính lại từ module `astrology-engine` theo ngày hiện tại và múi giờ đã chọn. Không có dữ liệu ngày sinh gửi ra mạng hay sao lưu đám mây.
+
+## Thông tin khấn — DataStore `prayer`
+
+DataStore riêng `prayer` lưu hai khóa chuỗi `host_name` (tên chủ lễ/người khấn) và `address` (địa chỉ địa phương), cắt khoảng trắng khi ghi; thiếu khóa thì rỗng. Nội dung tám bài khấn được đóng gói có cấu trúc trong mã nguồn (`PrayerLibrary`), không lưu DB; câu xưng danh được ghép lại mỗi lần hiển thị từ hồ sơ và ngày chọn nên không lưu bản đã điền. Không gửi dữ liệu khấn ra mạng, không sao lưu đám mây; Room vẫn schema 4.

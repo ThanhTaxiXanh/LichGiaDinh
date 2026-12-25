@@ -73,3 +73,12 @@ Chưa kiểm thử trên thiết bị thật: đổi màu và chữ lớn trong 
 - `SettingsUiTest` bổ sung: thẻ Tuổi của bạn hiển thị kết quả đúng cho ngày sinh dương 29/01/2025 (tuổi dương 1, tuổi mụ 2, Can Chi Ất Tỵ, con giáp Rắn, Hỏa (Phú Đăng Hỏa), tam hợp Dậu/Sửu, lục hợp Thân, tương xung Hợi, ngày sinh dương); bấm Lưu ngày sinh gửi đúng ngày; chuyển sang Năm sinh âm, nhập 1990 và gửi đúng giá trị.
 
 Chưa kiểm thử trên thiết bị thật: hộp thoại chọn ngày Material3, bàn phím số thực tế, lưu/xoay màn hình khi hộp thoại mở, thay đổi ngày hiện tại qua Tết khi ứng dụng mở, và xác nhận không có gói tin mạng từ thông tin tuổi bằng cách bắt gói trên thiết bị.
+
+
+## Văn khấn — 0.8
+
+- `PrayerEngineTest` (JVM): đủ 8 bài khấn với 8 dịp, id duy nhất, đủ trường cấu trúc và không dùng ký hiệu mẫu lạ; tìm kiếm rỗng trả đủ 8 bài, tìm theo tiêu đề/dịp/lời khấn/lễ vật, không phân biệt dấu tiếng Việt (ông táo/ong cong, cá chép/ca chep, Rằm tháng Bảy/ram thang bay, Thanh minh, Văn khấn ngày giỗ) và trả rỗng khi không khớp; khớp dịp theo lịch âm (mùng 1 Tết, giao thừa ngày cuối năm, rằm tháng Giêng, rằm tháng Bảy, 23 tháng Chạp, ngày giỗ không tự khớp, ngoài phạm vi 1900–2100) và tiết Thanh minh theo tiết khí; điền ngày âm/dương/năm Can Chi và câu xưng danh khi có đủ tên, địa chỉ; bỏ gọn câu xưng danh khi thiếu cả hai, thiếu một trong hai hoặc chỉ có khoảng trắng, không còn `{{…}}`; điền tháng nhuận và kẹp ngày ngoài phạm vi.
+- `PrayerStoreTest` (Robolectric + DataStore tệp thật): mặc định rỗng; lưu tên/địa chỉ được cắt khoảng trắng; lưu đè và đóng/mở lại instance mới trên cùng tệp vẫn khôi phục.
+- `PrayerUiTest` (Robolectric + Compose): danh sách hiển thị đủ 8 bài, dịp phù hợp và nhãn Phù hợp ngày đang chọn, gọi đúng sự kiện ngày trước/hôm nay/mở chi tiết; tìm kiếm lọc còn đúng bài và hiện trạng thái không có kết quả; chi tiết hiển thị ngày dương, âm lịch, Can Chi, câu xưng danh đã điền, không còn ký hiệu mẫu, bấm Sao chép ghi đúng văn bản vào clipboard và hiện Đã sao chép; thiếu hồ sơ vẫn hiển thị bài và bỏ câu xưng danh; hộp thoại Thông tin khấn nhận tên/địa chỉ, gửi Lưu/Hủy; thẻ Văn khấn trên Hôm nay hiển thị dịp và mở màn; `shareIntentFor` tạo ACTION_SEND văn bản thuần.
+
+Chưa kiểm thử trên thiết bị thật: bàn phím và ô địa chỉ nhiều dòng, hộp chọn ứng dụng chia sẻ thật, bảng clipboard hệ thống thực tế, xoay màn hình/chữ lớn trong màn Văn khấn, và bắt gói mạng để xác nhận lần nữa không có dữ liệu khấn gửi đi (mã nguồn không gọi mạng trong module văn khấn).

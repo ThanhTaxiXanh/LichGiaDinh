@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import vn.lichgiadinh.calendar.events.EventViewModel
+import vn.lichgiadinh.calendar.prayers.PrayerViewModel
 import vn.lichgiadinh.calendar.settings.SettingsViewModel
 import vn.lichgiadinh.calendar.weather.WeatherViewModel
 
@@ -59,6 +60,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private val prayerModel by viewModels<PrayerViewModel> {
+        viewModelFactory {
+            initializer {
+                val app = this@MainActivity.application as CalendarApplication
+                PrayerViewModel(app.prayerStore, app.clock)
+            }
+        }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -69,7 +78,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CalendarApp(model, weatherModel, eventModel, settingsModel) }
+        setContent { CalendarApp(model, weatherModel, eventModel, settingsModel, prayerModel) }
         val app = application as CalendarApplication
         lifecycleScope.launch(Dispatchers.IO) {
             try {

@@ -209,7 +209,7 @@ internal class OpenMeteoRemote(
             Request.Builder()
                 .url(url)
                 .header("Accept", "application/json")
-                .header("User-Agent", "LichGiaDinh/0.7.0 (Android)")
+                .header("User-Agent", "LichGiaDinh/0.8.0 (Android)")
                 .build()
         )
         continuation.invokeOnCancellation { call.cancel() }

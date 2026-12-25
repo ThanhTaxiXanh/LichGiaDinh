@@ -10,6 +10,9 @@ import vn.lichgiadinh.calendar.notifications.ReminderNotifications
 import vn.lichgiadinh.calendar.notifications.ReminderScheduler
 import vn.lichgiadinh.calendar.notifications.ReminderSettingsStore
 import vn.lichgiadinh.calendar.notifications.reminderDataStore
+import vn.lichgiadinh.calendar.prayers.DataStorePrayerStore
+import vn.lichgiadinh.calendar.prayers.PrayerStore
+import vn.lichgiadinh.calendar.prayers.prayerDataStore
 import vn.lichgiadinh.calendar.settings.AppSettingsStore
 import vn.lichgiadinh.calendar.settings.BirthProfileStore
 import vn.lichgiadinh.calendar.settings.DataStoreAppSettings
@@ -44,6 +47,10 @@ class CalendarApplication : Application() {
 
     val birthProfileStore: BirthProfileStore by lazy {
         DataStoreBirthProfile(birthDataStore)
+    }
+
+    val prayerStore: PrayerStore by lazy {
+        DataStorePrayerStore(prayerDataStore)
     }
 
     val reminderSettingsStore: ReminderSettingsStore by lazy {

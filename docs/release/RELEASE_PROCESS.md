@@ -4,7 +4,7 @@
 2. Ở Artifacts tải `LichGiaDinh-debug` và giải nén. `android-reports` chứa kết quả kiểm thử và lint. Không cài bản từ nguồn khác.
 3. Trên Android 8 trở lên, chạm `LichGiaDinh-debug.apk`. Nếu được hỏi, chỉ bật quyền cài từ nguồn này cho trình quản lý tệp trong lúc cài rồi tắt lại. Mở Lịch Gia Đình khi đang tắt mạng.
 
-Phiên bản nguồn 0.7.0 (7). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.7.0 bổ sung module `astrology-engine`, mục Tuổi của bạn lưu DataStore `birth`; Room vẫn schema 4.
+Phiên bản nguồn 0.8.0 (8). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.8.0 bổ sung mục Văn khấn (8 bài cổ truyền, tìm kiếm, sao chép/chia sẻ, tự điền ngày âm và năm Can Chi) lưu hồ sơ chủ lễ/địa chỉ trong DataStore `prayer`; Room vẫn schema 4.
 
 ## Bản 0.7.0 (7) đã xác minh trên CI
 

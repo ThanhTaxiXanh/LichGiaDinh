@@ -39,6 +39,12 @@ import vn.lichgiadinh.calendar.events.EventActions
 import vn.lichgiadinh.calendar.events.EventViewModel
 import vn.lichgiadinh.calendar.events.EventsScreen
 import vn.lichgiadinh.calendar.events.UpcomingEventsSection
+import vn.lichgiadinh.calendar.prayers.Prayer
+import vn.lichgiadinh.calendar.prayers.PrayerActions
+import vn.lichgiadinh.calendar.prayers.PrayerEngine
+import vn.lichgiadinh.calendar.prayers.PrayerScreen
+import vn.lichgiadinh.calendar.prayers.PrayerViewModel
+import vn.lichgiadinh.calendar.prayers.TodayPrayerCard
 import vn.lichgiadinh.calendar.settings.AppLanguage
 import vn.lichgiadinh.calendar.settings.LocalAppLanguage
 import vn.lichgiadinh.calendar.settings.SettingsActions
@@ -56,12 +62,14 @@ fun CalendarApp(
     model: CalendarViewModel,
     weatherModel: WeatherViewModel,
     eventModel: EventViewModel,
-    settingsModel: SettingsViewModel
+    settingsModel: SettingsViewModel,
+    prayerModel: PrayerViewModel
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val weather by weatherModel.state.collectAsStateWithLifecycle()
     val events by eventModel.state.collectAsStateWithLifecycle()
     val settings by settingsModel.state.collectAsStateWithLifecycle()
+    val prayer by prayerModel.state.collectAsStateWithLifecycle()
     val eventActions = remember(eventModel) {
         EventActions(
             onAdd = eventModel::openNew,
@@ -123,11 +131,24 @@ fun CalendarApp(
                         }
                     }
                 }
+                val prayerActions = PrayerActions(
+                    onBack = { switch("today") },
+                    onQuery = prayerModel::setQuery,
+                    onStepDate = prayerModel::stepDate,
+                    onToday = prayerModel::returnToday,
+                    onOpenDetail = prayerModel::openDetail,
+                    onCloseDetail = prayerModel::closeDetail,
+                    onOpenProfile = prayerModel::openProfile,
+                    onCloseProfile = prayerModel::closeProfile,
+                    onHostName = prayerModel::setHostName,
+                    onAddress = prayerModel::setAddress,
+                    onSaveProfile = prayerModel::saveProfile
+                )
                 Row(Modifier.fillMaxSize()) {
                     if (wide) {
                         NavigationRail(windowInsets = WindowInsets(0, 0, 0, 0)) {
                             NavigationRailItem(
-                                route == "today",
+                                route == "today" || route == "prayers",
                                 { switch("today") },
                                 { Icon(Icons.Default.Home, null) },
                                 label = { Text(uiText("Hôm nay", "Today")) }
@@ -174,13 +195,37 @@ fun CalendarApp(
                                 page == null || settings.loading -> CircularProgressIndicator()
                                 else -> NavHost(nav, startDestination = startRoute, modifier = Modifier.fillMaxSize()) {
                                     composable("today") {
-                                        displayed.value?.let {
-                                            CalendarScreen(it, false, model::select, model::step, weather) { switch("weather") }
+                                        displayed.value?.let { page ->
+                                            val prayerMatches = remember(page.selected) {
+                                                PrayerEngine.matchingPrayers(page.selected)
+                                            }
+                                            CalendarScreen(
+                                                page,
+                                                false,
+                                                model::select,
+                                                model::step,
+                                                weather,
+                                                prayerMatches,
+                                                { switch("weather") },
+                                                {
+                                                    prayerModel.open(page.selected)
+                                                    switch("prayers")
+                                                }
+                                            )
                                         }
                                     }
                                     composable("month") {
                                         displayed.value?.let {
-                                            CalendarScreen(it, true, model::select, model::step, weather) { switch("weather") }
+                                            CalendarScreen(
+                                                it,
+                                                true,
+                                                model::select,
+                                                model::step,
+                                                weather,
+                                                emptyList(),
+                                                { switch("weather") },
+                                                {}
+                                            )
                                         }
                                     }
                                     composable("weather") {
@@ -198,6 +243,9 @@ fun CalendarApp(
                                             eventActions,
                                             lunarMonthStyle = settings.appSettings.lunarMonthStyle
                                         )
+                                    }
+                                    composable("prayers") {
+                                        PrayerScreen(prayer, prayerActions)
                                     }
                                     composable("settings") {
                                         SettingsScreen(settings, settingsActions)
@@ -218,7 +266,7 @@ fun CalendarApp(
                         if (!wide && page != null && !state.loadFailed) {
                             NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), containerColor = MaterialTheme.colorScheme.surface) {
                                 NavigationBarItem(
-                                    route == "today",
+                                    route == "today" || route == "prayers",
                                     { switch("today") },
                                     { Icon(Icons.Default.Home, null) },
                                     label = { Text(uiText("Hôm nay", "Today")) }
@@ -264,7 +312,9 @@ private fun CalendarScreen(
     select: (LocalDate) -> Unit,
     step: (Long) -> Unit,
     weather: WeatherUiState,
-    openWeather: () -> Unit
+    prayerMatches: List<Prayer>,
+    openWeather: () -> Unit,
+    openPrayers: () -> Unit
 ) {
     val swipe = if (month) Modifier else Modifier.pointerInput(page.selected) {
         var distance = 0f
@@ -294,6 +344,7 @@ private fun CalendarScreen(
         if (!month) WeatherSummaryCard(weather, openWeather)
         if (!month) HourSchedule(page.almanac)
         Details(page.details, month, if (month) null else page.almanac)
+        if (!month) TodayPrayerCard(prayerMatches, openPrayers)
         if (!month) {
             UpcomingEventsSection(
                 page.upcomingEvents,
