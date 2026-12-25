@@ -14,10 +14,16 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
+import vn.lichgiadinh.calendar.weather.WeatherCacheEntity
+import vn.lichgiadinh.calendar.weather.WeatherDao
+import vn.lichgiadinh.calendar.weather.WeatherDayEntity
+import vn.lichgiadinh.calendar.weather.WeatherHourEntity
 
 val Context.calendarStore by preferencesDataStore("calendar")
 
@@ -39,9 +45,41 @@ interface HolidayDao {
     suspend fun all(): List<Holiday>
 }
 
-@Database(entities = [Holiday::class], version = 1)
+@Database(
+    entities = [
+        Holiday::class,
+        WeatherCacheEntity::class,
+        WeatherDayEntity::class,
+        WeatherHourEntity::class
+    ],
+    version = 2
+)
 abstract class CalendarDatabase : RoomDatabase() {
     abstract fun holidays(): HolidayDao
+    abstract fun weather(): WeatherDao
+}
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `weather_cache` (" +
+                "`id` INTEGER NOT NULL, `placeName` TEXT NOT NULL, `latitude` REAL NOT NULL, " +
+                "`longitude` REAL NOT NULL, `fetchedAtMillis` INTEGER NOT NULL, `timezone` TEXT NOT NULL, " +
+                "`currentTime` TEXT, `temperature` REAL NOT NULL, `apparentTemperature` REAL, " +
+                "`humidity` INTEGER, `windSpeed` REAL, `weatherCode` INTEGER NOT NULL, `uvIndex` REAL, " +
+                "`isDay` INTEGER, `aqi` INTEGER, `aqiTime` TEXT, `pm25` REAL, `pm10` REAL, PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `weather_days` (`cacheId` INTEGER NOT NULL, `date` TEXT NOT NULL, " +
+                "`weatherCode` INTEGER NOT NULL, `tempMax` REAL NOT NULL, `tempMin` REAL NOT NULL, " +
+                "`uvMax` REAL, PRIMARY KEY(`cacheId`, `date`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `weather_hours` (`cacheId` INTEGER NOT NULL, `time` TEXT NOT NULL, " +
+                "`temperature` REAL NOT NULL, `weatherCode` INTEGER NOT NULL, " +
+                "`precipitationProbability` INTEGER, `uvIndex` REAL, PRIMARY KEY(`cacheId`, `time`))"
+        )
+    }
 }
 
 internal val bundledHolidays = listOf(

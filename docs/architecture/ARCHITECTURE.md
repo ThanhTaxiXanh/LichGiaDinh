@@ -18,3 +18,20 @@ Cơ sở toán: Jean Meeus, *Astronomical Algorithms*, ấn bản 2, chương 25
 Tuổi hợp lấy hai chi còn lại của nhóm tam hợp (cách 4 và 8 chi); tuổi xung lấy chi đối diện theo lục xung (cách 6 chi), theo [bảng Bát Tự VN](https://www.bat-tu.vn/blog/luc-hop-luc-xung-12-dia-chi). Chỉ xét chi ngày dân sự, không luận giải cá nhân hay đưa ra dự báo khoa học.
 
 `SolarTerms` chia kinh độ biểu kiến của Mặt Trời thành 24 cung 15°, từ Xuân phân ở 0°. Với ngày chuyển tiết, tìm nhị phân phút đầu thuộc cung mới trong giờ Việt Nam. Dùng cùng công thức Meeus với lịch âm, giữ bước 30° tại 00:00 cho trung khí. Giờ giao tiết là xấp xỉ; độ phân giải một phút không đồng nghĩa sai số một phút.
+
+
+## Thời tiết và AQI — 0.3
+
+`weather/WeatherModels.kt` chứa mô hình thuần Kotlin, ánh xạ mã WMO sang tiếng Việt, phân loại US AQI và giới hạn dự báo; không phụ thuộc Android Context. `OpenMeteoRemote` gọi ba dịch vụ HTTPS bằng OkHttp và đọc JSON bằng kotlinx.serialization: Weather API cho hiện tại, theo giờ và 7 ngày; Air Quality API cho US AQI, PM2.5, PM10 hiện tại; Geocoding API cho tên địa điểm. `WeatherRepository` điều phối gọi mạng, chuẩn hóa tên địa điểm, lưu cache qua Room và đọc lại cache; địa điểm có tọa độ ngoài miền hợp lệ bị từ chối trước khi gọi mạng. AQI là dữ liệu bổ sung: lỗi API AQI không xóa dự báo thời tiết và không tạo số AQI giả.
+
+Mạng: OkHttp giới hạn kết nối 8 giây, đọc 10 giây, tổng 15 giây; tối đa 2 lần thử cho lỗi IOException hoặc HTTP 429/5xx, chờ 300 ms giữa các lần; HTTP 4xx không thử lại; phản hồi không phải JSON hoặc có `error: true` trở thành lỗi API. Không có API key vì bản miễn phí Open-Meteo không yêu cầu; không cấu hình khóa giả.
+
+Vị trí: `LocationProvider` tách giao diện khỏi Android; `AndroidLocationProvider` dùng LocationManager, ưu tiên vị trí đã biết còn mới trong 10 phút, nếu không thì yêu cầu một lần cập nhật (tối đa 12 giây mỗi nhà cung cấp), dự phòng vị trí cũ trong 24 giờ. Tên địa điểm lấy từ Geocoder của hệ điều hành nếu có; nếu không, hiển thị tọa độ làm nhãn trung thực. Quyền `ACCESS_FINE_LOCATION` và `ACCESS_COARSE_LOCATION` chỉ được xin khi người dùng bấm nút trong tab Thời tiết. `WeatherViewModel` giữ trạng thái tải, làm mới, tìm kiếm, định vị, lỗi, ngoại tuyến và cảnh báo không lưu được cache; khi lỗi, ảnh chụp đang hiển thị vẫn được giữ nguyên. Không tự động gọi mạng khi mở ứng dụng.
+
+### Điều khoản và ghi công Open-Meteo
+
+Đối chiếu [Terms of Use](https://open-meteo.com/en/terms) ngày 25/12/2026:
+
+- API miễn phí chỉ dành cho mục đích phi thương mại, giới hạn 10.000 lệnh/ngày, 5.000 lệnh/giờ và 600 lệnh/phút; dữ liệu theo CC BY 4.0.
+- Ứng dụng có quảng cáo, gói trả phí hoặc là sản phẩm thương mại được xem là sử dụng thương mại; khi đó cần đăng ký gói trả phí của Open-Meteo, dùng máy chủ `customer-api.open-meteo.com` và API key. Bản 0.3 đang dùng endpoint miễn phí không khóa, vì vậy chưa được xác nhận đủ điều kiện thương mại cho đến khi có gói trả phí.
+- Giao diện ghi công Open-Meteo (CC BY 4.0) và Open-Meteo / CAMS ENSEMBLE cho chất lượng không khí. Tọa độ địa điểm được gửi tới Open-Meteo khi tìm, định vị hoặc làm mới; không gửi ngày sinh hay dữ liệu lịch.

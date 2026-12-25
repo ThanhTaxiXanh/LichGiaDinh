@@ -31,26 +31,54 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import java.time.LocalDate
 import kotlinx.coroutines.launch
+import vn.lichgiadinh.calendar.weather.WeatherGlyph
+import vn.lichgiadinh.calendar.weather.WeatherScreen
+import vn.lichgiadinh.calendar.weather.WeatherSummaryCard
+import vn.lichgiadinh.calendar.weather.WeatherUiState
+import vn.lichgiadinh.calendar.weather.WeatherViewModel
 
 @Composable
-fun CalendarApp(model: CalendarViewModel) {
+fun CalendarApp(model: CalendarViewModel, weatherModel: WeatherViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
+    val weather by weatherModel.state.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
-    val inMonth = entry?.destination?.route == "month"
+    val route = entry?.destination?.route ?: "today"
+    val inMonth = route == "month"
     CalendarTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val wide = maxWidth >= 680.dp
-                val switch: (Boolean) -> Unit = { month ->
-                    if (month && !inMonth) nav.navigate("month") { launchSingleTop = true }
-                    if (!month && inMonth) nav.popBackStack()
+                val switch: (String) -> Unit = { target ->
+                    if (route != target) {
+                        nav.navigate(target) {
+                            popUpTo("today") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 }
                 Row(Modifier.fillMaxSize()) {
                     if (wide) {
                         NavigationRail(windowInsets = WindowInsets(0, 0, 0, 0)) {
-                            NavigationRailItem(!inMonth, { switch(false) }, { Icon(Icons.Default.Home, null) }, label = { Text("Hôm nay") })
-                            NavigationRailItem(inMonth, { switch(true) }, { Icon(Icons.Default.DateRange, null) }, label = { Text("Lịch") })
+                            NavigationRailItem(
+                                route == "today",
+                                { switch("today") },
+                                { Icon(Icons.Default.Home, null) },
+                                label = { Text("Hôm nay") }
+                            )
+                            NavigationRailItem(
+                                route == "month",
+                                { switch("month") },
+                                { Icon(Icons.Default.DateRange, null) },
+                                label = { Text("Lịch") }
+                            )
+                            NavigationRailItem(
+                                route == "weather",
+                                { switch("weather") },
+                                { WeatherGlyph(2, true, 24.dp) },
+                                label = { Text("Thời tiết") }
+                            )
                         }
                     }
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -65,8 +93,25 @@ fun CalendarApp(model: CalendarViewModel) {
                                 }
                                 page == null -> CircularProgressIndicator()
                                 else -> NavHost(nav, startDestination = "today", modifier = Modifier.fillMaxSize()) {
-                                    composable("today") { displayed.value?.let { CalendarScreen(it, false, model::select, model::step) } }
-                                    composable("month") { displayed.value?.let { CalendarScreen(it, true, model::select, model::step) } }
+                                    composable("today") {
+                                        displayed.value?.let {
+                                            CalendarScreen(it, false, model::select, model::step, weather) { switch("weather") }
+                                        }
+                                    }
+                                    composable("month") {
+                                        displayed.value?.let {
+                                            CalendarScreen(it, true, model::select, model::step, weather) { switch("weather") }
+                                        }
+                                    }
+                                    composable("weather") {
+                                        WeatherScreen(
+                                            weather,
+                                            weatherModel::refresh,
+                                            weatherModel::search,
+                                            weatherModel::useCurrentLocation,
+                                            weatherModel::locationDenied
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -78,8 +123,24 @@ fun CalendarApp(model: CalendarViewModel) {
                         }
                         if (!wide && page != null && !state.loadFailed) {
                             NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), containerColor = MaterialTheme.colorScheme.surface) {
-                                NavigationBarItem(!inMonth, { switch(false) }, { Icon(Icons.Default.Home, null) }, label = { Text("Hôm nay") })
-                                NavigationBarItem(inMonth, { switch(true) }, { Icon(Icons.Default.DateRange, null) }, label = { Text("Lịch") })
+                                NavigationBarItem(
+                                    route == "today",
+                                    { switch("today") },
+                                    { Icon(Icons.Default.Home, null) },
+                                    label = { Text("Hôm nay") }
+                                )
+                                NavigationBarItem(
+                                    route == "month",
+                                    { switch("month") },
+                                    { Icon(Icons.Default.DateRange, null) },
+                                    label = { Text("Lịch") }
+                                )
+                                NavigationBarItem(
+                                    route == "weather",
+                                    { switch("weather") },
+                                    { WeatherGlyph(2, true, 24.dp) },
+                                    label = { Text("Thời tiết") }
+                                )
                             }
                         }
                     }
@@ -90,7 +151,14 @@ fun CalendarApp(model: CalendarViewModel) {
 }
 
 @Composable
-private fun CalendarScreen(page: CalendarPage, month: Boolean, select: (LocalDate) -> Unit, step: (Long) -> Unit) {
+private fun CalendarScreen(
+    page: CalendarPage,
+    month: Boolean,
+    select: (LocalDate) -> Unit,
+    step: (Long) -> Unit,
+    weather: WeatherUiState,
+    openWeather: () -> Unit
+) {
     val swipe = if (month) Modifier else Modifier.pointerInput(page.selected) {
         var distance = 0f
         detectHorizontalDragGestures(
@@ -116,6 +184,7 @@ private fun CalendarScreen(page: CalendarPage, month: Boolean, select: (LocalDat
             }
         }
         if (month) MonthGrid(page, select) else DateCard(page, step)
+        if (!month) WeatherSummaryCard(weather, openWeather)
         if (!month) HourSchedule(page.almanac)
         Details(page.details, month, if (month) null else page.almanac)
         if (!month) OccasionList(page.almanac) { date ->

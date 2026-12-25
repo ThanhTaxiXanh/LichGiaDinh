@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import vn.lichgiadinh.calendar.weather.WeatherViewModel
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<CalendarViewModel> {
@@ -20,6 +21,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private val weatherModel by viewModels<WeatherViewModel> {
+        viewModelFactory {
+            initializer {
+                val app = this@MainActivity.application as CalendarApplication
+                WeatherViewModel(app.weatherRepository, app.locationProvider)
+            }
+        }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -29,6 +38,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CalendarApp(model) }
+        setContent { CalendarApp(model, weatherModel) }
     }
 }

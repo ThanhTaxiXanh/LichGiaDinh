@@ -22,3 +22,15 @@ Mở ở chế độ máy bay, chuyển cả hai chiều qua Tết, thử tháng
 `calendar-engine/AlmanacTest` kiểm tra cả 12 chi ngày, từng đầu và cuối giờ, Tý qua 23:00 và 00:00, thứ tự giờ tốt qua ngày, tam hợp và lục xung. `terms2025.csv` ghi 24 mốc UTC+7: 12 trung khí từ [HKO Almanac 2025](https://www.hko.gov.hk/en/gts/astron2025/files/2025SolarTerms24.pdf) trừ một giờ so với HKT; 12 tiết còn lại từ [Hà Lạc](https://halac.vn/tiet-khi/nam-2025). So tên, ngày, trước/sau giao tiết và sai lệch tối đa 20 phút cho mô hình kinh độ xấp xỉ. Không suy rộng dung sai này cho mọi năm.
 
 `app/AlmanacTest` kiểm tra ngày giao thừa, đếm ngược trùng dịp, đổi giờ/tiết, tháng nhuận, ngày cuối dải và giữ ngày duyệt khi qua nửa đêm. Kiểm tra Android: vuốt khỏi ngày thực phải mất chỉ báo hiện tại; chạm dịp, đóng hoặc chọn Xem ngày; theo dõi từ 22:59 qua 23:00 rồi 00:00 UTC+7; thử chữ lớn và xoay máy.
+
+
+## Thời tiết và AQI — 0.3
+
+Kiểm thử JVM không gọi mạng ngoài:
+
+- `WeatherModelsTest`: ánh xạ mã WMO tiêu biểu, ranh giới 6 mức US AQI theo tài liệu Open-Meteo, lọc giờ dự báo từ giờ hiện tại, chọn ngày hiện tại trong dự báo.
+- `OpenMeteoRemoteTest`: dùng MockWebServer với JSON mẫu theo tài liệu Weather API, Air Quality API và Geocoding API; kiểm tra tham số bắt buộc, giá trị hiện tại/giờ/ngày, AQI thiếu trả về null, tìm kiếm rỗng không gọi mạng, không có kết quả ném lỗi địa điểm, HTTP 503 thử lại một lần rồi thành công, HTTP 400 không thử lại, timeout thành lỗi mạng sau số lần giới hạn, JSON hỏng thành lỗi API.
+- `WeatherRepositoryTest`: lưu và đọc lại cache Room giả lập đầy đủ; lỗi AQI vẫn giữ thời tiết không bịa AQI; lỗi mạng không xóa cache cũ; lỗi ghi cache vẫn trả ảnh chụp kèm cờ cảnh báo; tọa độ sai bị từ chối trước khi gọi mạng; tên địa điểm trống có nhãn dự phòng trung thực.
+- `WeatherUiTest` (Robolectric + Compose UI test): trạng thái trống không có số liệu giả; snapshot cache hiển thị đủ địa điểm, nhiệt độ, cảm giác, cao/thấp, ẩm, gió, UV, AQI, thời điểm, ngoại tuyến, dự báo giờ/ngày và ghi công; nút làm mới và tìm gửi đúng sự kiện; lỗi có cache hiện Thử lại và giữ dữ liệu; thẻ Hôm nay hiển thị tóm tắt, nhãn ngoại tuyến và mở tab Thời tiết; thẻ trống hướng dẫn bắt đầu.
+
+Chưa kiểm thử: gọi API thật trên thiết bị, xin quyền GPS thực, Geocoder thực, cài đặt nâng cấp từ schema 1 lên schema 2 trên máy thật, trải nghiệm xoay màn hình/chữ lớn trong tab Thời tiết. Các mục này cần kiểm thử giả lập hoặc thiết bị ở mốc kiểm thử thiết bị.

@@ -15,3 +15,10 @@ Cơ sở: đặc tả chữ, không khẳng định đã đối chiếu hình �
 ## Tra giờ trong Hôm nay
 
 Sau thẻ ngày, hiện giờ Việt Nam và giờ hoàng đạo kế tiếp trước lưới giờ. Lưới co từ bốn xuống một cột theo chiều rộng và cỡ chữ; ghi đầy đủ trạng thái thay vì chỉ dựa vào màu. Tô nền ngọc đậm cho ô hiện tại, nền nhạt cho giờ hoàng đạo. Thẻ Can Chi bổ sung tiết khí và tuổi hợp/xung. Các dịp sắp tới là dòng điều hướng kèm ngày và đếm ngược, mở hộp thoại chi tiết có Đóng và Xem ngày.
+
+
+## Thời tiết — 0.3
+
+Điều hướng có ba mục Hôm nay, Lịch, Thời tiết; biểu tượng thời tiết là nét vẽ mặt trời sau mây, không dựa vào màu đơn thuần. Trên Hôm nay, thẻ Thời tiết nằm ngay dưới thẻ ngày: hiển thị địa điểm, biểu tượng, nhiệt độ, trạng thái, cao/thấp, AQI, thời điểm cập nhật, nhãn ngoại tuyến khi đang xem cache do lỗi mạng và nút Mở thời tiết. Khi chưa có cache, thẻ nêu rõ chưa có dữ liệu và cách bắt đầu, không hiện số liệu mẫu.
+
+Tab Thời tiết gồm tiêu đề và nút làm mới; thẻ nhập địa điểm với ô Tìm địa điểm, nút Tìm, nút Dùng vị trí của tôi và ghi chú quyền vị trí theo ngữ cảnh. Trạng thái đang đọc cache, đang tìm, đang định vị, đang tải và làm mới đều có chỉ báo. Lỗi mạng hoặc API hiện thông báo; nếu đã có dữ liệu thì giữ dữ liệu đó và có nút Thử lại; nếu chưa có thì hiện thẻ trống. Thẻ hiện tại trình bày địa điểm, nhiệt độ, cảm giác như, trạng thái, cao/thấp, thời điểm cập nhật và bốn ô Độ ẩm, Gió, UV, AQI; lưới ô tự co từ hai xuống một cột theo chiều rộng và cỡ chữ. Dự báo giờ là hàng cuộn ngang; dự báo nhiều ngày là danh sách dọc. Ghi công Open-Meteo, CAMS ENSEMBLE và múi giờ dữ liệu ở cuối trang.

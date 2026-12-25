@@ -1,6 +1,6 @@
 # Lịch Gia Đình
 
-Ứng dụng Android tiếng Việt, package `vn.lichgiadinh.calendar`. Phạm vi 0.2.0 gồm lịch âm dương, giờ hoàng đạo, tiết khí và đếm ngược các dịp trong lịch, không tài khoản hay quyền mạng. Phiên bản dự kiến không phải chứng nhận đã phát hành.
+Ứng dụng Android tiếng Việt, package `vn.lichgiadinh.calendar`. Phạm vi 0.3.0 gồm lịch âm dương, giờ hoàng đạo, tiết khí, đếm ngược các dịp trong lịch, thời tiết và AQI Open-Meteo kèm cache ngoại tuyến, không tài khoản. Ứng dụng chỉ gọi mạng khi bạn tìm địa điểm, dùng vị trí hoặc bấm làm mới; chỉ gửi tọa độ địa điểm cần xem thời tiết. Bản miễn phí Open-Meteo hiện dành cho mục đích phi thương mại; xem điều kiện thương mại trong tài liệu kiến trúc. Phiên bản dự kiến không phải chứng nhận đã phát hành.
 
 - [Đặc tả](docs/specifications/FEATURES.md) · [Giao diện](docs/specifications/UI_SPEC.md)
 - [Kiến trúc](docs/architecture/ARCHITECTURE.md) · [Dữ liệu](docs/architecture/DATABASE.md)
