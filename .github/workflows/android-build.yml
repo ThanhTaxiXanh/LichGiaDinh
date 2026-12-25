@@ -51,23 +51,23 @@ jobs:
         run: |
           set -euo pipefail
           bash gradlew :app:assembleDebug --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk LichViet-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk LichGiaDinh-debug.apk
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify LichViet-debug.apk
-          "$tools/aapt" dump badging LichViet-debug.apk > badging.txt
+          "$tools/apksigner" verify LichGiaDinh-debug.apk
+          "$tools/aapt" dump badging LichGiaDinh-debug.apk > badging.txt
           grep -F "package: name='vn.lichgiadinh.calendar'" badging.txt
           grep -F "launchable-activity: name='vn.lichgiadinh.calendar.MainActivity'" badging.txt
-          echo "::notice title=APK::$(stat -c '%n: %s bytes' LichViet-debug.apk)"
+          echo "::notice title=APK::$(stat -c '%n: %s bytes' LichGiaDinh-debug.apk)"
           {
             head -1 badging.txt
-            stat -c '%n: %s bytes' LichViet-debug.apk
-            sha256sum LichViet-debug.apk
+            stat -c '%n: %s bytes' LichGiaDinh-debug.apk
+            sha256sum LichGiaDinh-debug.apk
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         id: apk
         with:
-          name: LichViet-debug
-          path: LichViet-debug.apk
+          name: LichGiaDinh-debug
+          path: LichGiaDinh-debug.apk
           if-no-files-found: error
       - run: echo '[Tải APK](${{ steps.apk.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
       - name: Save test and lint reports
