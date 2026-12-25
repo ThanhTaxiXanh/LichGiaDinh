@@ -78,3 +78,24 @@ Mốc lịch ngoại tuyến đã triển khai đủ hai màn hình, tính lịc
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004/artifacts/17834490025).
 
 CI còn cảnh báo về Node.js 20, setup-java v4 và quyền thực thi của gradlew được tự bổ sung. Chưa kiểm thử tương tác, hiển thị hay cài đặt trên giả lập hoặc máy thật. Đây không phải bản phát hành ổn định.
+
+
+
+## Mốc thời tiết và AQI — 0.3.0 (3)
+
+Đã thêm tab Thời tiết và thẻ Thời tiết trên Hôm nay: nhập địa điểm qua Open-Meteo Geocoding hoặc dùng GPS theo ngữ cảnh nút bấm; hiển thị địa điểm, nhiệt độ, cảm giác như, trạng thái WMO, cao/thấp, độ ẩm, gió, UV, US AQI và phân loại, dự báo theo giờ và nhiều ngày; làm mới thủ công. AQI lỗi không xóa dự báo thời tiết; dữ liệu thiếu hiển thị dấu gạch hoặc chưa có, không bịa số liệu.
+
+Đã thêm lớp `weather/` gồm mô hình thuần Kotlin, `OpenMeteoRemote` với OkHttp và kotlinx.serialization (timeout kết nối 8 giây, đọc 10 giây, tổng 15 giây, tối đa 2 lần thử cho IOException/429/5xx), `WeatherRepository` lưu cache Room và `WeatherViewModel`. Room nâng schema 1→2 bằng `MIGRATION_1_2`, thêm bảng `weather_cache`, `weather_days`, `weather_hours`; nạp cache khi mở ứng dụng, giữ cache khi lỗi mạng, cảnh báo nếu không ghi được cache. `AndroidLocationProvider` chỉ xin quyền khi bấm Dùng vị trí của tôi, dùng vị trí mới/cũ có giới hạn, Geocoder hệ điều hành hoặc nhãn tọa độ trung thực. Manifest thêm quyền INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION.
+
+Điều khoản thương mại Open-Meteo đã đối chiếu ngày 25/12/2026: API miễn phí chỉ phi thương mại, giới hạn 10.000/ngày, 5.000/giờ, 600/phút, dữ liệu CC BY 4.0; ứng dụng có quảng cáo/gói trả phí hoặc sản phẩm thương mại cần gói trả phí, máy chủ `customer-api.open-meteo.com` và API key. Bản 0.3 dùng endpoint miễn phí không khóa nên chưa được xác nhận đủ điều kiện thương mại. Giao diện có ghi công Open-Meteo và CAMS ENSEMBLE.
+
+Đã thêm 31 kiểm thử app (gồm 4 mô hình, 6 repository, 8 remote/MockWebServer, 6 giao diện Compose bằng Robolectric) và giữ 9 kiểm thử engine. Bộ phản hồi mẫu khớp cấu trúc phản hồi thật đã đối chiếu thủ công cho Weather, Air Quality và Geocoding ngày 25/12/2026. Chạy `gradlew` bỏ `--stacktrace` ở bước kiểm thử để log lỗi gọn hơn.
+
+### Android CI #8 — 0.3.0 (3), đạt
+
+[Job 159986553462](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142/job/159986553462) của commit `528ed15` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine` và 31 ca `app` (40 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142/artifacts/17835044447): ZIP 10.911.289 byte chứa `LichGiaDinh-debug.apk` 11.394.786 byte. SHA-256 của ZIP: `42f36f75a33d45d57ae6d0b2ee02dc84ffaddbbc9daf42474b5b8886aa92e751`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142/artifacts/17834934969): ZIP 60.602 byte.
+
+Giới hạn: các ca giao diện chạy bằng Robolectric trên JVM, không phải emulator hay máy thật. Chưa kiểm thử xin quyền GPS thực, Geocoder thực, gọi API thật từ ứng dụng, tắt mạng trên thiết bị, xoay/chữ lớn trên thiết bị hay nâng cấp schema 1→2 trên máy thật. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.

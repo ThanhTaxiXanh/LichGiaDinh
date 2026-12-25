@@ -6,6 +6,10 @@
 
 Phiên bản nguồn 0.3.0 (3). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.3.0 bổ sung quyền mạng và quyền vị trí theo ngữ cảnh; nâng cấp từ 0.2.0 dùng migration Room 1→2.
 
+## Bản 0.3.0 (3) đã xác minh trên CI
+
+[Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142/artifacts/17835044447) và giải nén để lấy `LichGiaDinh-debug.apk` (11.394.786 byte). [Android CI #8](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142) trên `528ed15` đạt 40/40 kiểm thử (9 engine, 31 app gồm 6 ca Compose Robolectric), lint và xác minh APK. Bản này dùng Open-Meteo miễn phí; chưa kiểm thử cài đặt, GPS hay mạng thật trên thiết bị. [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51751917142/artifacts/17834934969).
+
 ## Bản 0.2.0 (2) đã xác minh trên CI
 
 [Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004/artifacts/17834166939) và giải nén để lấy `LichGiaDinh-debug.apk` (10.795.488 byte). [Android CI #4](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004) trên `27efcdd` đạt 16/16 kiểm thử đơn vị, lint và xác minh APK. Chưa kiểm thử cài đặt trên thiết bị.
