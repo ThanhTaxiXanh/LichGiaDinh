@@ -1,0 +1,185 @@
+package vn.lichgiadinh.calendar
+
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import java.time.LocalDate
+
+@Composable
+fun CalendarApp(model: CalendarViewModel) {
+    val state by model.state.collectAsStateWithLifecycle()
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val inMonth = entry?.destination?.route == "month"
+    CalendarTheme {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+                val wide = maxWidth >= 680.dp
+                val switch: (Boolean) -> Unit = { month ->
+                    if (month && !inMonth) nav.navigate("month") { launchSingleTop = true }
+                    if (!month && inMonth) nav.popBackStack()
+                }
+                Row(Modifier.fillMaxSize()) {
+                    if (wide) {
+                        NavigationRail(windowInsets = WindowInsets(0, 0, 0, 0)) {
+                            NavigationRailItem(!inMonth, { switch(false) }, { Icon(Icons.Default.Home, null) }, label = { Text("Hôm nay") })
+                            NavigationRailItem(inMonth, { switch(true) }, { Icon(Icons.Default.DateRange, null) }, label = { Text("Lịch") })
+                        }
+                    }
+                    Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        val page = state.page
+                        val displayed = androidx.compose.runtime.rememberUpdatedState(page)
+                        Box(Modifier.weight(1f).widthIn(max = 680.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            when {
+                                state.loadFailed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Không tính được ngày đã chọn.")
+                                    Button(onClick = model::show) { Text("Thử lại") }
+                                    TextButton(onClick = model::returnToday) { Text("Về hôm nay") }
+                                }
+                                page == null -> CircularProgressIndicator()
+                                else -> NavHost(nav, startDestination = "today", modifier = Modifier.fillMaxSize()) {
+                                    composable("today") { displayed.value?.let { CalendarScreen(it, false, model::select, model::step) } }
+                                    composable("month") { displayed.value?.let { CalendarScreen(it, true, model::select, model::step) } }
+                                }
+                            }
+                        }
+                        if (state.fallback || state.saveFailed) {
+                            Text(
+                                if (state.fallback) "Đang dùng danh mục ngày lễ đóng gói." else "Chưa lưu được ngày chọn trên máy.",
+                                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                        if (!wide && page != null && !state.loadFailed) {
+                            NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), containerColor = MaterialTheme.colorScheme.surface) {
+                                NavigationBarItem(!inMonth, { switch(false) }, { Icon(Icons.Default.Home, null) }, label = { Text("Hôm nay") })
+                                NavigationBarItem(inMonth, { switch(true) }, { Icon(Icons.Default.DateRange, null) }, label = { Text("Lịch") })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalendarScreen(page: CalendarPage, month: Boolean, select: (LocalDate) -> Unit, step: (Long) -> Unit) {
+    val swipe = if (month) Modifier else Modifier.pointerInput(page.selected) {
+        var distance = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { distance = 0f },
+            onHorizontalDrag = { change, amount -> change.consume(); distance += amount },
+            onDragEnd = {
+                if (distance < -56.dp.toPx()) step(1)
+                if (distance > 56.dp.toPx()) step(-1)
+            }
+        )
+    }
+    Column(
+        Modifier.fillMaxSize().then(swipe).verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (month) "Lịch tháng" else "Lịch Gia Đình", Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            if (page.selected != page.today) {
+                FilledTonalButton(onClick = { select(page.today) }, modifier = Modifier.widthIn(max = 150.dp)) { Text("Hôm nay") }
+            }
+        }
+        if (month) MonthGrid(page, select) else DateCard(page, step)
+        Details(page.details, month)
+    }
+}
+
+@Composable
+internal fun Arrows(previous: (() -> Unit)?, next: (() -> Unit)?, month: Boolean, center: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(enabled = previous != null, onClick = { previous?.invoke() }) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, if (month) "Tháng trước" else "Ngày trước")
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { center() }
+        IconButton(enabled = next != null, onClick = { next?.invoke() }) {
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, if (month) "Tháng sau" else "Ngày sau")
+        }
+    }
+}
+
+@Composable
+private fun DateCard(page: CalendarPage, step: (Long) -> Unit) {
+    val day = page.details
+    Surface(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+        color = Jade, contentColor = Color.White, shadowElevation = 3.dp) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(day.weekday, style = MaterialTheme.typography.titleLarge)
+            Arrows(
+                if (day.solar > firstDay) ({ step(-1) }) else null,
+                if (day.solar < lastDay) ({ step(1) }) else null, false
+            ) {
+                BoxWithConstraints {
+                    val size = with(LocalDensity.current) { (maxWidth * 0.72f).toSp().value.coerceAtMost(100f).sp }
+                    Text(day.solar.dayOfMonth.toString(), style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = size, lineHeight = size * 1.18f, fontWeight = FontWeight.Bold
+                    ))
+                }
+            }
+            Text(day.monthTitle, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            HorizontalDivider(Modifier.padding(16.dp), color = Color.White.copy(alpha = .32f))
+            Text("Âm lịch", color = Color(0xFFC3F7E6), style = MaterialTheme.typography.labelLarge)
+            Text(day.lunarTitle, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun Details(day: DayDetails, month: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (month) {
+            Text(day.solarTitle, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text("Âm lịch: ${day.lunarTitle}", color = colors.primary, style = MaterialTheme.typography.titleMedium)
+        }
+        if (day.labels.isNotEmpty()) {
+            day.labels.forEach { Text(it, color = colors.primary, style = MaterialTheme.typography.titleMedium) }
+        } else if (month) Text("Không có ngày lễ trong danh mục.", color = colors.onSurfaceVariant)
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Can Chi", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                day.canChi.forEach { (label, name) ->
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(label, Modifier.weight(1f), color = colors.onSurfaceVariant)
+                        Text(name, Modifier.weight(1.6f), textAlign = TextAlign.End, fontWeight = FontWeight.Medium)
+                    }
+                }
+                HorizontalDivider(color = colors.surfaceVariant)
+                Text("Tháng ${day.lunar.month}${if (day.lunar.leap) " nhuận" else ""} âm lịch có ${day.lunarMonth.length} ngày.",
+                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+}

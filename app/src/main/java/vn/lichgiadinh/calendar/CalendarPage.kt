@@ -1,0 +1,44 @@
+package vn.lichgiadinh.calendar
+
+import java.time.LocalDate
+import java.time.YearMonth
+import vn.lichgiadinh.engine.CanChi
+import vn.lichgiadinh.engine.VietnameseCalendar
+
+internal val firstDay = LocalDate.of(1900, 1, 1)
+internal val lastDay = LocalDate.of(2100, 12, 31)
+internal fun LocalDate.inRange() = coerceIn(firstDay, lastDay)
+internal fun LocalDate.shiftMonth(delta: Long) = plusMonths(delta).inRange()
+
+internal class DayDetails(val solar: LocalDate, holidays: List<Holiday>) {
+    val lunar = VietnameseCalendar.solarToLunar(solar)
+    val lunarMonth = VietnameseCalendar.lunarMonth(lunar.year, lunar.month, lunar.leap)
+    val weekday = listOf("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật")[solar.dayOfWeek.value - 1]
+    val monthTitle = "Tháng ${solar.monthValue} năm ${solar.year}"
+    val solarTitle = "$weekday, ${solar.dayOfMonth}/${solar.monthValue}/${solar.year}"
+    val lunarTitle = "Ngày ${lunar.day} tháng ${lunar.month}${if (lunar.leap) " nhuận" else ""} năm ${lunar.year}"
+    val canChi = listOf("Ngày" to CanChi.day(solar), "Tháng" to CanChi.month(lunar), "Năm" to CanChi.year(lunar.year))
+    val moon = when (lunar.day) {
+        1 -> "Mùng 1"
+        15 -> "Ngày rằm"
+        else -> null
+    }
+    val occasions = holidays.filter {
+        if (it.lunar) !lunar.leap && lunar.month == it.month && lunar.day == it.day
+        else solar.monthValue == it.month && solar.dayOfMonth == it.day
+    }.map { it.title }
+    val labels = listOfNotNull(moon) + occasions
+    val description = (listOf(solarTitle, "Âm lịch: $lunarTitle") + labels).joinToString(", ")
+}
+
+internal class CalendarPage(val today: LocalDate, val selected: LocalDate, holidays: List<Holiday>) {
+    val month = YearMonth.from(selected)
+    private val offset = month.atDay(1).dayOfWeek.value - 1
+    private val days = List(month.lengthOfMonth()) { DayDetails(month.atDay(it + 1), holidays) }
+    val details = days[selected.dayOfMonth - 1]
+    val weeks = List((offset + days.size + 6) / 7) { row ->
+        List(7) { column -> days.getOrNull(7 * row + column - offset) }
+    }
+    val previousMonth = selected.shiftMonth(-1).takeIf { YearMonth.from(it) != month }
+    val nextMonth = selected.shiftMonth(1).takeIf { YearMonth.from(it) != month }
+}

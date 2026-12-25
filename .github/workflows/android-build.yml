@@ -1,0 +1,58 @@
+name: Android Build
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile foundation
+        run: bash gradlew :app:compileDebugKotlin --stacktrace
+      - name: Unit tests
+        run: bash gradlew :calendar-engine:test :app:testDebugUnitTest --continue --stacktrace
+      - name: Android lint
+        run: bash gradlew :app:lintDebug --stacktrace
+      - name: Build and verify installable debug APK
+        run: |
+          set -euo pipefail
+          bash gradlew :app:assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk LichViet-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify LichViet-debug.apk
+          "$tools/aapt" dump badging LichViet-debug.apk > badging.txt
+          grep -F "package: name='vn.lichgiadinh.calendar'" badging.txt
+          grep -F "launchable-activity: name='vn.lichgiadinh.calendar.MainActivity'" badging.txt
+          {
+            head -1 badging.txt
+            stat -c '%n: %s bytes' LichViet-debug.apk
+            sha256sum LichViet-debug.apk
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        id: apk
+        with:
+          name: LichViet-debug
+          path: LichViet-debug.apk
+          if-no-files-found: error
+      - run: echo '[Tải APK](${{ steps.apk.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+            app/schemas/
+            badging.txt

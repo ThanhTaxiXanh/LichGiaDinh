@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Lịch Gia Đình</string>
+    <style name="Theme.Calendar" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F8F6</item>
+        <item name="android:colorAccent">#00695B</item>
+    </style>
+</resources>
