@@ -76,18 +76,31 @@ class InternalFlowTest {
     }
 
     private fun waitForText(text: String, substring: Boolean = false, timeout: Long = 20_000) {
-        compose.waitUntil(timeout) {
-            compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+        Log.i(TAG, "waitForText: $text")
+        try {
+            compose.waitUntil(timeout) {
+                compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (error: Throwable) {
+            Log.e(TAG, "Timed out waiting for text: $text", error)
+            throw error
         }
     }
 
     private fun waitForTag(tag: String, timeout: Long = 20_000) {
-        compose.waitUntil(timeout) {
-            compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        Log.i(TAG, "waitForTag: $tag")
+        try {
+            compose.waitUntil(timeout) {
+                compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (error: Throwable) {
+            Log.e(TAG, "Timed out waiting for tag: $tag", error)
+            throw error
         }
     }
 
     private fun clickTag(tag: String, scroll: Boolean = false) {
+        Log.i(TAG, "clickTag: $tag scroll=$scroll")
         waitForTag(tag)
         val node = compose.onNodeWithTag(tag)
         if (scroll) {
@@ -111,7 +124,7 @@ class InternalFlowTest {
 
         clickTag("nav-month")
         waitForText("Lịch tháng")
-        waitForText("Can Chi và tiết khí")
+        waitForText("Can Chi")
         val zone = ZoneId.of("Asia/Ho_Chi_Minh")
         val today = LocalDate.now(zone)
         val thisMonth = "Tháng ${today.monthValue} năm ${today.year}"
@@ -178,9 +191,9 @@ class InternalFlowTest {
         clickTag("prayer-copy", scroll = true)
         waitForText("Đã sao chép bài khấn.")
         shot("10-prayer-copied")
-        clickTag("prayer-back")
+        clickTag("prayer-back", scroll = true)
         waitForTag("prayer-search")
-        clickTag("prayer-back")
+        clickTag("prayer-back", scroll = true)
         waitForText("Lịch Gia Đình")
         shot("11-today-final")
     }

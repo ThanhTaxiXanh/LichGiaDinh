@@ -67,6 +67,8 @@ jobs:
             bash gradlew :app:connectedDebugAndroidTest --console=plain
             status=$?
             adb logcat -d > instrumented-logcat.txt 2>&1 || true
+            adb logcat -d -s LichInternalTest:I | tail -120 || true
+            find app/build/outputs/androidTest-results -name '*.xml' -print -exec cat {} \; 2>/dev/null || true
             rm -rf app/build/outputs/androidTest-screenshots
             adb pull /sdcard/Android/data/vn.lichgiadinh.calendar/files/screenshots app/build/outputs/androidTest-screenshots >/dev/null 2>&1 || true
             adb exec-out screencap -p > instrumented-final-screen.png 2>/dev/null || true
