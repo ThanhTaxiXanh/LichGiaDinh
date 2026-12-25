@@ -41,7 +41,8 @@ data class AppSettings(
     val weekStart: WeekStart = WeekStart.MONDAY,
     val timezone: CalendarTimezone = CalendarTimezone.VIETNAM,
     val language: AppLanguage = AppLanguage.VIETNAMESE,
-    val startTab: StartTab = StartTab.TODAY
+    val startTab: StartTab = StartTab.TODAY,
+    val autoUpdate: Boolean = false
 ) {
     fun zoneId(): ZoneId =
         if (timezone == CalendarTimezone.SYSTEM) ZoneId.systemDefault() else ZoneId.of(timezone.id)

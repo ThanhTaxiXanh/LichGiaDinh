@@ -38,6 +38,7 @@ class AppSettingsStoreTest {
             store.setTimezone(CalendarTimezone.SYSTEM)
             store.setLanguage(AppLanguage.ENGLISH)
             store.setStartTab(StartTab.CALENDAR)
+            store.setAutoUpdate(true)
             val saved = store.current()
             assertEquals(AppPalette.DO_SON, saved.palette)
             assertEquals(AppThemeMode.DARK, saved.themeMode)
@@ -46,6 +47,7 @@ class AppSettingsStoreTest {
             assertEquals(CalendarTimezone.SYSTEM, saved.timezone)
             assertEquals(AppLanguage.ENGLISH, saved.language)
             assertEquals(StartTab.CALENDAR, saved.startTab)
+            assertEquals(true, saved.autoUpdate)
         } finally {
             firstScope.coroutineContext[Job]?.cancelAndJoin()
         }
@@ -63,6 +65,7 @@ class AppSettingsStoreTest {
             assertEquals(CalendarTimezone.SYSTEM, restored.timezone)
             assertEquals(AppLanguage.ENGLISH, restored.language)
             assertEquals(StartTab.CALENDAR, restored.startTab)
+            assertEquals(true, restored.autoUpdate)
         } finally {
             secondScope.coroutineContext[Job]?.cancelAndJoin()
             file.delete()

@@ -46,3 +46,8 @@ Chạm một bài mở màn chi tiết gồm tiêu đề, dịp và quy tắc, n
 ## Widget màn hình chính — 0.9
 
 Widget Lịch Gia Đình dùng nền bo góc theo chế độ sáng/tối và màu chính của bảng màu đang chọn cho dòng thứ, ngày âm và dịp; chữ ngày dương và Can Chi dùng màu chữ tương ứng. Bố cục dọc gồm thứ, ngày dương lớn, dòng âm lịch, dòng Can Chi, dòng dịp (khi có), tiêu đề Sự kiện sắp tới và tối đa ba dòng sự kiện dạng "dd/MM · tên" hoặc dòng Chưa có sự kiện sắp tới. Kích thước nhỏ ẩn dòng dịp và khối sự kiện, rút gọn ngày âm và chỉ hiện Can Chi ngày; kích thước vừa hiện đầy đủ và một sự kiện; kích thước lớn hiện tối đa ba sự kiện. Widget hỗ trợ kéo đổi kích thước; mọi thành phần chạm vào đều mở ứng dụng ở đúng ngày widget hiển thị. Toàn bộ widget dùng tiếng Việt theo nội dung lịch.
+
+
+## Cập nhật ứng dụng — 0.11
+
+Trong Cài đặt, giữa Tuổi của bạn và Thông tin ứng dụng là thẻ Cập nhật ứng dụng gồm dòng Phiên bản hiện tại (tên và số build), công tắc Tự động cập nhật kèm giải thích kiểm tra khi mở ứng dụng và mỗi ngày, nút Kiểm tra cập nhật toàn chiều rộng, dòng tiến trình Đang kiểm tra/Đang tải, khối Có bản mới (tên, build, ghi chú rút gọn) cùng nút Tải và cập nhật hoặc Cài đặt bản cập nhật khi đã tải, các dòng thông báo/lỗi và ghi chú nguồn GitHub, quyền cài đặt và xác nhận của Android. Nhãn giao diện hỗ trợ English như các mục Cài đặt khác.

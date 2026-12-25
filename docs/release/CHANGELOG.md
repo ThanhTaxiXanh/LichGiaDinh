@@ -1,5 +1,12 @@
 # Changelog Lịch Gia Đình
 
+## 0.11.0 (11) — Cập nhật trong app và khóa ký release cố định
+
+- Thêm mục Cập nhật ứng dụng trong Cài đặt: kiểm tra bản phát hành mới nhất trên GitHub Releases, tải và xác minh SHA-256 `LichViet-release.apk`, mở trình cài đặt Android để cập nhật thủ công.
+- Thêm chế độ Tự động cập nhật: kiểm tra khi mở ứng dụng và mỗi ngày, tự tải bản mới và gửi thông báo để xác nhận cài đặt; lưu trong DataStore.
+- Thêm workflow `setup-release-signing.yml` tạo khóa ký release cố định dùng chung cho các bản cập nhật (ưu tiên 4 secrets GitHub Actions nếu được cấu hình); `release.yml` ký release, tạo `update.json` và đăng GitHub Release mới nhất.
+- Không gửi dữ liệu cá nhân khi kiểm tra cập nhật; Android luôn hỏi xác nhận trước khi cài.
+
 ## 0.10.0 (10) — Tải, cài và phát hành nội bộ
 
 - Thêm kiểm thử instrumented trên emulator Android qua `android-instrumented-tests.yml`: mở ứng dụng ở chế độ máy bay, duyệt năm tab, chuyển tháng lịch, tạo/xóa sự kiện, lưu tuổi, đọc chính sách riêng tư, mở và sao chép văn khấn; lưu báo cáo kiểm thử, logcat và ảnh chụp khi có thể.

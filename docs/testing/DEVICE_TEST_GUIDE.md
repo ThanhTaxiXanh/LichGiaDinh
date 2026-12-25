@@ -6,9 +6,9 @@ Tài liệu này dành cho bản Android nội bộ của Lịch Gia Đình (`vn
 
 - **Android CI → verify / debug**: mỗi lần đẩy mã hoặc chạy tay **Android Build** đều tạo APK debug và báo cáo kiểm thử/lint. Vào run thành công → Artifacts → tải `LichGiaDinh-debug` (giải nén lấy `LichGiaDinh-debug.apk`) và `android-reports`. Summary ghi package, `versionCode`, `versionName`, kích thước byte và SHA-256.
 - **Android CI → instrumented / instrumented**: chạy kiểm thử trên emulator Android 34 qua `android-instrumented-tests.yml`; Artifacts gồm `LichGiaDinh-internal-tested` (APK đã chạy kiểm thử) và `android-instrumented-reports` (XML/HTML kết quả, logcat, ảnh chụp màn hình nếu thiết bị/emulator cho phép).
-- **Release Build** (`release.yml`): chạy tay từ tab Actions. Luôn kiểm tra hồi quy (biên dịch, kiểm thử đơn vị, lint), tạo và xác minh `LichGiaDinh-debug`, kèm `build-info.txt`, `changelog.txt`, `release-reports` và liên kết tải trong Summary. Khi chọn `build_release=true` **và** đã cấu hình đủ secrets ký release, workflow tạo thêm `LichViet-release.apk` và `LichViet.aab` đã ký trong artifact `LichViet-release`; thiếu secrets hoặc không yêu cầu thì chỉ có APK debug. Không có bước tự đăng Google Play.
+- **Release Build** (`release.yml`): chạy tay từ tab Actions. Luôn kiểm tra hồi quy (biên dịch, kiểm thử đơn vị, lint), tạo và xác minh `LichGiaDinh-debug`, kèm `build-info.txt`, `changelog.txt`, `release-reports` và liên kết tải trong Summary. Khi chọn `build_release=true`, workflow ký `LichViet-release.apk`/`LichViet.aab` bằng 4 secrets nếu có, nếu không thì dùng khóa ký cố định trong `signing/` (do workflow `Setup Release Signing` tạo một lần), tạo `update.json` và đăng GitHub Release mới nhất để app tự cập nhật. Workflow không tự đăng Google Play.
 
-Secrets ký release (tùy chọn, cấu hình trong Settings → Secrets and variables → Actions): `RELEASE_KEYSTORE_BASE64` (file `.jks` mã hóa base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. Bản release hiện không bật minify/shrink nên không có file mapping obfuscation.
+Secrets ký release (tùy chọn, ưu tiên hơn khóa trong `signing/`; cấu hình trong Settings → Secrets and variables → Actions): `RELEASE_KEYSTORE_BASE64` (file `.jks`/`.p12` mã hóa base64), `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. Khóa trong `signing/` do workflow `Setup Release Signing` tạo một lần và commit tự động, dùng chung cho mọi bản release để cập nhật đè được lên nhau. Bản release hiện không bật minify/shrink nên không có file mapping obfuscation.
 
 ## 2. Cài lần đầu
 
@@ -51,6 +51,10 @@ Thêm widget Lịch Gia Đình từ launcher; thử kích thước nhỏ/vừa/l
 ### Giao diện, cài đặt và trạng thái
 
 Đổi cả 8 bảng màu, Sáng/Tối/Theo hệ thống; đổi tên tháng âm, đầu tuần, múi giờ, English và tab mở đầu; mở Chính sách riêng tư và Giấy phép; kiểm tra chữ lớn 1,3–2 lần trên cả năm tab, màn Văn khấn và widget; khôi phục sau khi Android dừng tiến trình; kiểm tra hộp thoại quyền và vùng an toàn (tai thỏ, camera).
+
+### Cập nhật ứng dụng
+
+Cài `LichViet-release.apk` từ một GitHub Release (cùng khóa ký với các bản sau). Trong Cài đặt → Cập nhật ứng dụng bấm Kiểm tra cập nhật: khi đã mới nhất phải báo đúng; khi có bản mới phải hiện tên/build/ghi chú, tải về, kiểm tra SHA-256 và mở trình cài đặt. Lần đầu Android hỏi cho phép cài từ nguồn này; cấp quyền rồi bấm Cài đặt lại. Xác nhận cài đặt đè giữ nguyên dữ liệu. Thử mất mạng (báo lỗi rõ), bản mới nhất và tệp bị lỗi. Bật Tự động cập nhật: mở lại ứng dụng phải tự kiểm tra; chờ báo thức 24 giờ hoặc khởi động lại thiết bị; khi có bản mới phải tự tải và hiện thông báo, chạm thông báo mở xác nhận cài đặt. Ghi lại phiên bản trước/sau, thông báo, quyền và ảnh/logcat.
 
 ### Nâng cấp
 

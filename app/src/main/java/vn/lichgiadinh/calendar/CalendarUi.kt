@@ -52,6 +52,8 @@ import vn.lichgiadinh.calendar.settings.SettingsActions
 import vn.lichgiadinh.calendar.settings.SettingsScreen
 import vn.lichgiadinh.calendar.settings.SettingsViewModel
 import vn.lichgiadinh.calendar.settings.uiText
+import vn.lichgiadinh.calendar.updates.UpdateActions
+import vn.lichgiadinh.calendar.updates.UpdateViewModel
 import vn.lichgiadinh.calendar.weather.WeatherGlyph
 import vn.lichgiadinh.calendar.weather.WeatherScreen
 import vn.lichgiadinh.calendar.weather.WeatherSummaryCard
@@ -64,13 +66,15 @@ fun CalendarApp(
     weatherModel: WeatherViewModel,
     eventModel: EventViewModel,
     settingsModel: SettingsViewModel,
-    prayerModel: PrayerViewModel
+    prayerModel: PrayerViewModel,
+    updateModel: UpdateViewModel
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val weather by weatherModel.state.collectAsStateWithLifecycle()
     val events by eventModel.state.collectAsStateWithLifecycle()
     val settings by settingsModel.state.collectAsStateWithLifecycle()
     val prayer by prayerModel.state.collectAsStateWithLifecycle()
+    val update by updateModel.state.collectAsStateWithLifecycle()
     val eventActions = remember(eventModel) {
         EventActions(
             onAdd = eventModel::openNew,
@@ -144,6 +148,12 @@ fun CalendarApp(
                     onHostName = prayerModel::setHostName,
                     onAddress = prayerModel::setAddress,
                     onSaveProfile = prayerModel::saveProfile
+                )
+                val updateActions = UpdateActions(
+                    onCheck = updateModel::check,
+                    onDownload = updateModel::downloadAndInstall,
+                    onInstall = updateModel::installDownloaded,
+                    onAutoUpdate = updateModel::setAutoUpdate
                 )
                 Row(Modifier.fillMaxSize()) {
                     if (wide) {
@@ -254,7 +264,7 @@ fun CalendarApp(
                                         PrayerScreen(prayer, prayerActions)
                                     }
                                     composable("settings") {
-                                        SettingsScreen(settings, settingsActions)
+                                        SettingsScreen(settings, settingsActions, update, updateActions)
                                     }
                                 }
                             }

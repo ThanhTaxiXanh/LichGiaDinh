@@ -34,3 +34,7 @@ DataStore riêng `prayer` lưu hai khóa chuỗi `host_name` (tên chủ lễ/ng
 ## Widget màn hình chính — 0.9
 
 Widget không có bảng hay tập tin lưu trữ riêng: mỗi lần cập nhật, provider đọc lại DataStore `settings` (bảng màu, chế độ, múi giờ, kiểu tháng âm), danh mục ngày lễ và `events` từ Room rồi dựng lại `RemoteViews`. Vì vậy sửa sự kiện hoặc đổi cài đặt có hiệu lực ngay sau khi widget được làm mới, không cần migration hay đồng bộ dữ liệu; Room vẫn schema 4. Trạng thái kích thước do launcher quản lý qua `AppWidgetManager` options, không lưu trong ứng dụng.
+
+## Cập nhật ứng dụng — 0.11
+
+DataStore `settings` thêm khóa Boolean `auto_update` (mặc định false) cho chế độ tự động cập nhật. Bản cập nhật tải về nằm ở `filesDir/updates/LichViet-release.apk`, kiểm tra SHA-256/kích thước trước khi dùng và bị xóa khi cài bản mới; không lưu lịch sử kiểm tra hay thông tin tài khoản. Không có thay đổi Room (vẫn schema 4).

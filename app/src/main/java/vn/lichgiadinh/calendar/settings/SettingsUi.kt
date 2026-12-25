@@ -48,6 +48,9 @@ import vn.lichgiadinh.calendar.AppThemeMode
 import vn.lichgiadinh.calendar.notifications.canScheduleExactAlarms
 import vn.lichgiadinh.calendar.notifications.formatReminderTime
 import vn.lichgiadinh.calendar.notifications.hasNotificationPermission
+import vn.lichgiadinh.calendar.updates.UpdateActions
+import vn.lichgiadinh.calendar.updates.UpdateSection
+import vn.lichgiadinh.calendar.updates.UpdateUiState
 
 data class SettingsActions(
     val onTime: (Int, Int) -> Unit = { _, _ -> },
@@ -73,7 +76,12 @@ internal fun parseReminderTime(hour: String, minute: String): Pair<Int, Int>? {
 }
 
 @Composable
-internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
+internal fun SettingsScreen(
+    state: SettingsUiState,
+    actions: SettingsActions,
+    updateState: UpdateUiState = UpdateUiState(),
+    updateActions: UpdateActions = UpdateActions()
+) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -122,7 +130,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
     val versionName = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "0.10.0"
+        }.getOrNull() ?: "0.11.0"
     }
     var showTimeDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
@@ -356,6 +364,9 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
             SettingsCard(uiText("Tuổi của bạn", "Your age")) {
                 BirthSection(state, actions)
             }
+            SettingsCard(uiText("Cập nhật ứng dụng", "App updates")) {
+                UpdateSection(updateState, updateActions)
+            }
             SettingsCard(uiText("Thông tin ứng dụng", "About")) {
                 Text(
                     uiText("Lịch Gia Đình", "Lịch Gia Đình (Family Calendar)"),
@@ -409,9 +420,9 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun privacyPolicyText(): String = if (LocalAppLanguage.current == AppLanguage.ENGLISH) {
-    "Lịch Gia Đình stores calendar selections, events, reminder settings, app settings, your birth details (solar date or lunar birth year) and prayer details (host name, address) locally on this device; birth and prayer details are never sent over the network. No account, ads or tracking SDK is used. When you search a place, use GPS or refresh weather, the selected place coordinates are sent to Open-Meteo; weather and AQI results are cached locally. Reminder notifications are scheduled on the device with AlarmManager. There is no project server and no automatic cloud backup."
+    "Lịch Gia Đình stores calendar selections, events, reminder settings, app settings, your birth details (solar date or lunar birth year) and prayer details (host name, address) locally on this device; birth and prayer details are never sent over the network. No account, ads or tracking SDK is used. When you search a place, use GPS or refresh weather, the selected place coordinates are sent to Open-Meteo; weather and AQI results are cached locally. When you check for app updates or enable automatic updates, the app reads GitHub Releases metadata and downloads the update APK from GitHub; no personal data is sent. Reminder notifications are scheduled on the device with AlarmManager. There is no project server and no automatic cloud backup."
 } else {
-    "Lịch Gia Đình lưu ngày chọn, sự kiện, cài đặt nhắc, cài đặt ứng dụng, thông tin tuổi (ngày sinh dương hoặc năm sinh âm) và thông tin khấn (tên chủ lễ, địa chỉ) trên thiết bị; thông tin tuổi và thông tin khấn không bao giờ được gửi qua mạng. Không cần tài khoản, không quảng cáo, không SDK theo dõi. Khi bạn tìm địa điểm, dùng GPS hoặc làm mới thời tiết, tọa độ địa điểm được gửi tới Open-Meteo; kết quả thời tiết và AQI được lưu cục bộ. Thông báo nhắc được lập trên thiết bị bằng AlarmManager. Không có máy chủ của dự án và không tự động sao lưu lên đám mây."
+    "Lịch Gia Đình lưu ngày chọn, sự kiện, cài đặt nhắc, cài đặt ứng dụng, thông tin tuổi (ngày sinh dương hoặc năm sinh âm) và thông tin khấn (tên chủ lễ, địa chỉ) trên thiết bị; thông tin tuổi và thông tin khấn không bao giờ được gửi qua mạng. Không cần tài khoản, không quảng cáo, không SDK theo dõi. Khi bạn tìm địa điểm, dùng GPS hoặc làm mới thời tiết, tọa độ địa điểm được gửi tới Open-Meteo; kết quả thời tiết và AQI được lưu cục bộ. Khi bạn kiểm tra cập nhật hoặc bật tự động cập nhật, ứng dụng đọc thông tin bản phát hành trên GitHub Releases và tải APK cập nhật từ GitHub; không gửi dữ liệu cá nhân. Thông báo nhắc được lập trên thiết bị bằng AlarmManager. Không có máy chủ của dự án và không tự động sao lưu lên đám mây."
 }
 
 @Composable

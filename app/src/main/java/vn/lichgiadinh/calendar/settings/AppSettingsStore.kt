@@ -3,6 +3,7 @@ package vn.lichgiadinh.calendar.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -24,6 +25,7 @@ interface AppSettingsStore {
     suspend fun setTimezone(value: CalendarTimezone)
     suspend fun setLanguage(value: AppLanguage)
     suspend fun setStartTab(value: StartTab)
+    suspend fun setAutoUpdate(value: Boolean)
 }
 
 class DataStoreAppSettings(
@@ -36,6 +38,7 @@ class DataStoreAppSettings(
     private val timezoneKey = stringPreferencesKey("timezone")
     private val languageKey = stringPreferencesKey("language")
     private val startTabKey = stringPreferencesKey("start_tab")
+    private val autoUpdateKey = booleanPreferencesKey("auto_update")
 
     override val settings: Flow<AppSettings> = store.data.map { preferences ->
         AppSettings(
@@ -45,7 +48,8 @@ class DataStoreAppSettings(
             weekStart = enumOrDefault(preferences[weekStartKey], WeekStart.MONDAY),
             timezone = enumOrDefault(preferences[timezoneKey], CalendarTimezone.VIETNAM),
             language = enumOrDefault(preferences[languageKey], AppLanguage.VIETNAMESE),
-            startTab = enumOrDefault(preferences[startTabKey], StartTab.TODAY)
+            startTab = enumOrDefault(preferences[startTabKey], StartTab.TODAY),
+            autoUpdate = preferences[autoUpdateKey] ?: false
         )
     }
 
@@ -64,6 +68,10 @@ class DataStoreAppSettings(
     override suspend fun setLanguage(value: AppLanguage) = put(languageKey, value.name)
 
     override suspend fun setStartTab(value: StartTab) = put(startTabKey, value.name)
+
+    override suspend fun setAutoUpdate(value: Boolean) {
+        store.edit { it[autoUpdateKey] = value }
+    }
 
     private suspend fun put(key: Preferences.Key<String>, value: String) {
         store.edit { it[key] = value }

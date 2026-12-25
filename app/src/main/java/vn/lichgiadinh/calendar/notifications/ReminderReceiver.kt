@@ -130,6 +130,12 @@ class BootReceiver : BroadcastReceiver() {
             } catch (_: Exception) {
                 // Next app open will retry restoring reminders from Room.
             } finally {
+                try {
+                    val settings = app.appSettingsStore.current()
+                    vn.lichgiadinh.calendar.updates.UpdateScheduler.ensure(context, settings.autoUpdate)
+                } catch (_: Exception) {
+                    // Next app open will re-apply update scheduling.
+                }
                 pendingResult.finish()
             }
         }

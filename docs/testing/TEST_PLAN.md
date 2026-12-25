@@ -100,3 +100,12 @@ Chưa kiểm thử trên thiết bị thật: thêm widget từ launcher, kéo �
 - Hướng dẫn tải, cài, nâng cấp và danh sách kiểm thử máy thật nằm trong `docs/testing/DEVICE_TEST_GUIDE.md`.
 
 Đã xác minh trên CI: Android CI #22 (verify + instrumented trên emulator Android 34) và Release Build #1 (nhánh debug, chưa có secrets). Chưa kiểm thử: nhánh release có ký thật cần secrets của người dùng (chưa cấu hình trong repo); hành vi máy thật theo danh sách trong `DEVICE_TEST_GUIDE.md`; thời gian chờ/Doze thực tế; nâng cấp đè giữa các bản debug khác chữ ký runner.
+
+
+## Cập nhật ứng dụng và khóa ký release — 0.11
+
+- `UpdateEngineTest` (JVM): so sánh `versionCode`; đọc `update.json` hợp lệ/thiếu/sai SHA/versionCode 0/hỏng JSON; dựng `UpdateRelease` từ JSON GitHub Releases và manifest, kiểm tra URL/tag/notes; từ chối thiếu `update.json`, thiếu APK, lệch kích thước hoặc JSON hỏng; tính SHA-256 và chép giới hạn kích thước.
+- `UpdateRepositoryTest` (Robolectric + MockWebServer): kiểm tra HTTP tới `/latest`, `/update.json`, tải `/LichViet-release.apk`; nhận bản mới khi `versionCode` lớn hơn, báo đã mới nhất khi bằng, lỗi khi thiếu manifest hoặc HTTP 404; tải đúng và xác minh SHA-256, lưu tệp; tải sai hash bị từ chối và không để lại tệp cuối.
+- `UpdateUiTest` (Robolectric + Compose): thẻ Cập nhật ứng dụng hiển thị phiên bản hiện tại, bản mới/ghi chú, nút kiểm tra/tải/cài gọi đúng callback, công tắc tự động cập nhật gọi đúng giá trị, trạng thái đã tải đổi sang nút Cài đặt, hiển thị tiến trình/thông báo/lỗi; thông báo cập nhật tôn trọng quyền POST_NOTIFICATIONS; bộ lập lịch đặt và hủy báo thức 24 giờ.
+- `AppSettingsStoreTest` bổ sung: khóa `auto_update` mặc định false, lưu true và khôi phục sau khi mở lại DataStore.
+- Kiểm thử thủ công cần làm trên máy thật: tạo GitHub Release có `update.json`/`LichViet-release.apk` từ `release.yml`, cài bản release cũ, bấm Kiểm tra cập nhật, tải, xác nhận quyền cài đặt, cài đè giữ dữ liệu; bật Tự động cập nhật, kiểm tra khi mở ứng dụng, báo thức nền/khởi động lại, thông báo và chạm cài đặt; thử mất mạng, tệp sai hash và bản đã mới nhất. Chưa thực hiện trên thiết bị thật.

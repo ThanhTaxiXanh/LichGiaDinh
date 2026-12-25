@@ -19,6 +19,11 @@ import vn.lichgiadinh.calendar.settings.DataStoreAppSettings
 import vn.lichgiadinh.calendar.settings.DataStoreBirthProfile
 import vn.lichgiadinh.calendar.settings.ZoneAwareClock
 import vn.lichgiadinh.calendar.settings.appSettingsDataStore
+import vn.lichgiadinh.calendar.updates.AndroidUpdateInstaller
+import vn.lichgiadinh.calendar.updates.OkHttpUpdateRemote
+import vn.lichgiadinh.calendar.updates.UpdateInstaller
+import vn.lichgiadinh.calendar.updates.UpdateNotifications
+import vn.lichgiadinh.calendar.updates.UpdateRepository
 import vn.lichgiadinh.calendar.settings.birthDataStore
 import vn.lichgiadinh.calendar.weather.AndroidLocationProvider
 import vn.lichgiadinh.calendar.weather.LocationProvider
@@ -59,6 +64,14 @@ class CalendarApplication : Application() {
         AndroidWidgetUpdater(this)
     }
 
+    val updateRepository: UpdateRepository by lazy {
+        UpdateRepository(this, OkHttpUpdateRemote("LichGiaDinh/0.11.0 (Android)"))
+    }
+
+    val updateInstaller: UpdateInstaller by lazy {
+        AndroidUpdateInstaller(this)
+    }
+
     val reminderSettingsStore: ReminderSettingsStore by lazy {
         DataStoreReminderSettings(reminderDataStore)
     }
@@ -84,5 +97,6 @@ class CalendarApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         ReminderNotifications.ensureChannel(this)
+        UpdateNotifications.ensureChannel(this)
     }
 }

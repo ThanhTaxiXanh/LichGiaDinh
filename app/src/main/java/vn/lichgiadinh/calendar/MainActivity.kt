@@ -15,6 +15,9 @@ import kotlinx.coroutines.launch
 import vn.lichgiadinh.calendar.events.EventViewModel
 import vn.lichgiadinh.calendar.prayers.PrayerViewModel
 import vn.lichgiadinh.calendar.settings.SettingsViewModel
+import vn.lichgiadinh.calendar.updates.UpdateNotifications
+import vn.lichgiadinh.calendar.updates.UpdateScheduler
+import vn.lichgiadinh.calendar.updates.UpdateViewModel
 import vn.lichgiadinh.calendar.weather.WeatherViewModel
 import vn.lichgiadinh.calendar.widget.ACTION_OPEN_DAY
 import vn.lichgiadinh.calendar.widget.EXTRA_DAY_EPOCH
@@ -75,11 +78,26 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private val updateModel by viewModels<UpdateViewModel> {
+        viewModelFactory {
+            initializer {
+                val app = this@MainActivity.application as CalendarApplication
+                UpdateViewModel(
+                    app.updateRepository,
+                    app.appSettingsStore,
+                    app.updateInstaller,
+                    { enabled -> UpdateScheduler.ensure(app, enabled) },
+                    { release -> UpdateNotifications.notifyReady(app, release) }
+                )
+            }
+        }
+    }
 
     override fun onResume() {
         super.onResume()
         model.refresh()
         eventModel.refresh()
+        updateModel.onAppForeground()
         val app = application as CalendarApplication
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { app.widgetUpdater.refresh() }
@@ -90,6 +108,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleWidgetIntent(intent)
+        handleUpdateIntent(intent)
     }
 
     private fun handleWidgetIntent(intent: android.content.Intent?) {
@@ -99,11 +118,18 @@ class MainActivity : ComponentActivity() {
         runCatching { LocalDate.ofEpochDay(epoch) }.getOrNull()?.let(model::openExternal)
     }
 
+    private fun handleUpdateIntent(intent: android.content.Intent?) {
+        if (intent?.action == ACTION_INSTALL_UPDATE) {
+            updateModel.installDownloaded()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CalendarApp(model, weatherModel, eventModel, settingsModel, prayerModel) }
+        setContent { CalendarApp(model, weatherModel, eventModel, settingsModel, prayerModel, updateModel) }
         handleWidgetIntent(intent)
+        handleUpdateIntent(intent)
         val app = application as CalendarApplication
         lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -113,5 +139,9 @@ class MainActivity : ComponentActivity() {
             }
             runCatching { app.widgetUpdater.refresh() }
         }
+    }
+
+    companion object {
+        const val ACTION_INSTALL_UPDATE = "vn.lichgiadinh.calendar.action.INSTALL_UPDATE"
     }
 }

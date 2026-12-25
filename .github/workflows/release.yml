@@ -1,5 +1,7 @@
 name: Release Build
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       build_release:
@@ -8,7 +10,7 @@ on:
         default: false
         type: boolean
 permissions:
-  contents: read
+  contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -120,7 +122,7 @@ jobs:
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-          BUILD_RELEASE: ${{ inputs.build_release }}
+          BUILD_RELEASE: ${{ github.event_name == 'push' && 'true' || inputs.build_release }}
         run: |
           set -euo pipefail
           if [ "$BUILD_RELEASE" != "true" ]; then
@@ -128,12 +130,19 @@ jobs:
             echo "Chưa yêu cầu bản release (build_release=false); chỉ tạo APK debug." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Thiếu secrets ký release (RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD); chỉ tạo APK debug." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "source=secrets" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+          if [ -f signing/release.keystore.b64 ] && [ -f signing/signing.properties ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "source=managed" >> "$GITHUB_OUTPUT"
+            echo "Dùng khóa ký release quản lý trong repo (chưa có đủ secrets)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "Thiếu secrets ký release và chưa có khóa quản lý trong signing/; chỉ tạo APK debug." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build signed release APK and AAB
         if: steps.signing.outputs.ready == 'true'
         env:
@@ -141,13 +150,22 @@ jobs:
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          SIGNING_SOURCE: ${{ steps.signing.outputs.source }}
         run: |
           set -euo pipefail
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
-          export RELEASE_STORE_PASSWORD="$STORE_PASSWORD"
-          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
-          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          if [ "$SIGNING_SOURCE" = "secrets" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            export RELEASE_STORE_PASSWORD="$STORE_PASSWORD"
+            export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+            export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          else
+            base64 -d signing/release.keystore.b64 > "$RUNNER_TEMP/release.keystore"
+            export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            export RELEASE_STORE_PASSWORD="$(grep '^storePassword=' signing/signing.properties | cut -d= -f2-)"
+            export RELEASE_KEY_ALIAS="$(grep '^keyAlias=' signing/signing.properties | cut -d= -f2-)"
+            export RELEASE_KEY_PASSWORD="$(grep '^keyPassword=' signing/signing.properties | cut -d= -f2-)"
+          fi
           bash gradlew :app:assembleRelease :app:bundleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk LichViet-release.apk
           cp app/build/outputs/bundle/release/app-release.aab LichViet.aab
@@ -156,10 +174,30 @@ jobs:
           "$tools/aapt" dump badging LichViet-release.apk > badging-release.txt
           grep -F "package: name='vn.lichgiadinh.calendar'" badging-release.txt
           grep -F "launchable-activity: name='vn.lichgiadinh.calendar.MainActivity'" badging-release.txt
+          VERSION_CODE="$(grep '^versionCode=' build-info.txt | cut -d= -f2-)"
+          VERSION_NAME="$(grep '^versionName=' build-info.txt | cut -d= -f2-)"
+          APK_SHA="$(sha256sum LichViet-release.apk | awk '{print $1}')"
+          APK_SIZE="$(stat -c %s LichViet-release.apk)"
+          export VERSION_CODE VERSION_NAME APK_SHA APK_SIZE
+          python3 - <<'PY'
+          import datetime, json, os
+          notes = open('changelog.txt', encoding='utf-8').read()[:4000]
+          manifest = {
+              "versionCode": int(os.environ["VERSION_CODE"]),
+              "versionName": os.environ["VERSION_NAME"],
+              "apkAsset": "LichViet-release.apk",
+              "sha256": os.environ["APK_SHA"],
+              "sizeBytes": int(os.environ["APK_SIZE"]),
+              "notes": notes,
+              "publishedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+          }
+          with open('update.json', 'w', encoding='utf-8') as handle:
+              json.dump(manifest, handle, ensure_ascii=False, indent=2)
+          PY
           {
             head -1 badging-release.txt
-            stat -c '%n: %s bytes' LichViet-release.apk LichViet.aab
-            sha256sum LichViet-release.apk LichViet.aab
+            stat -c '%n: %s bytes' LichViet-release.apk LichViet.aab update.json
+            sha256sum LichViet-release.apk LichViet.aab update.json
           } | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/release.keystore"
       - uses: actions/upload-artifact@v4
@@ -170,11 +208,30 @@ jobs:
           path: |
             LichViet-release.apk
             LichViet.aab
+            update.json
             badging-release.txt
           if-no-files-found: error
       - name: Add release download link
         if: steps.signing.outputs.ready == 'true'
-        run: echo '[Tải LichViet-release.apk và LichViet.aab](${{ steps.release_files.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+        run: echo '[Tải LichViet-release.apk, LichViet.aab và update.json](${{ steps.release_files.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish GitHub Release for in-app updates
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME="$(grep '^versionName=' build-info.txt | cut -d= -f2-)"
+          TAG="v$VERSION_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" LichViet-release.apk LichViet.aab update.json --clobber
+          else
+            gh release create "$TAG" LichViet-release.apk LichViet.aab update.json \
+              --target "$GITHUB_SHA" \
+              --title "Lịch Gia Đình $VERSION_NAME" \
+              --notes-file changelog.txt \
+              --latest
+          fi
+          echo "- GitHub Release: https://github.com/ThanhTaxiXanh/LichGiaDinh/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
       - name: Save release reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -188,4 +245,5 @@ jobs:
             badging-release.txt
             build-info.txt
             changelog.txt
+            update.json
           if-no-files-found: warn
