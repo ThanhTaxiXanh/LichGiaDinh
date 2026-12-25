@@ -45,7 +45,7 @@ data class PrayerActions(
     val onHostName: (String) -> Unit = {},
     val onAddress: (String) -> Unit = {},
     val onSaveProfile: () -> Unit = {}
-}
+)
 
 private val prayerDateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT)
 
