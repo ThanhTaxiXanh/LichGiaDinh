@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -165,9 +166,9 @@ class EventsUiTest {
         assertEquals("Tết", title)
         compose.onNodeWithText("Dương lịch").performClick()
         assertEquals(EventCalendar.SOLAR, calendar)
-        compose.onNodeWithTag("event-repeat-DAILY").performClick()
+        compose.onNodeWithTag("event-repeat-DAILY").performScrollTo().performClick()
         assertEquals(EventRepeat.DAILY, repeat)
-        compose.onNodeWithTag("event-save").performClick()
+        compose.onNodeWithTag("event-save").performScrollTo().performClick()
         assertEquals(1, saved)
         compose.onNodeWithContentDescription("Hủy").performClick()
         assertEquals(1, closed)

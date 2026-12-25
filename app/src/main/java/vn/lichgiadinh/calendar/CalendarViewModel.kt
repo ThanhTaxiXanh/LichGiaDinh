@@ -51,7 +51,7 @@ class CalendarViewModel(
                 .catch { error ->
                     if (error is CancellationException) throw error
                     current.update { it.copy(eventsFailed = true) }
-                    emit(emptyList())
+                    show()
                 }
                 .collect { list ->
                     events = list
