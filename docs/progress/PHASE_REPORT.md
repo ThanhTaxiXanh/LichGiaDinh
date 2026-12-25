@@ -68,3 +68,13 @@ Mốc lịch ngoại tuyến đã triển khai đủ hai màn hình, tính lịc
 
 Đã thêm 4 kiểm thử engine và 4 kiểm thử app (tổng dự kiến 16 ca). Kiểm tra toán độc lập bằng JavaScript trên 24 mốc năm 2025 cho sai lệch lớn nhất 13 phút, đều cùng ngày; đây không phải chạy bộ kiểm thử dự án. Ứng viên 0.2.0 được hợp nhất với commit `2b51eae` của chủ dự án đổi tên artifact thành `LichGiaDinh-debug`; cần chạy Android CI trên commit hợp nhất và ghi kết quả thực tế. Chưa chạy emulator hay thiết bị thật, chưa xác minh giao diện bằng ảnh. Không thực hiện mốc khác.
 
+
+
+### Android CI #4 — 0.2.0 (2), đạt
+
+[Job 159974861328](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004/job/159974861328) của commit `27efcdd` trên `main` hoàn tất thành công ngày 25/12/2026. Đã biên dịch Kotlin, chạy 9 ca `calendar-engine` và 7 ca `app` (16 đạt, 0 lỗi, 0 bỏ qua), chạy lint, đóng gói và xác minh chữ ký debug, package và activity khởi chạy. Các kiểm thử bao gồm ranh giới giờ Tý, bảng giờ, hợp/xung, đếm ngược và 24 mốc tiết khí năm 2025 với dung sai 20 phút.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004/artifacts/17834166939): ZIP 10.311.588 byte chứa `LichGiaDinh-debug.apk` 10.795.488 byte. SHA-256 của ZIP: `1874d600aa616f76ebe1ba5816f40f323def3f9960de8a751b334b39aa3a8fcc`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004/artifacts/17834490025).
+
+CI còn cảnh báo về Node.js 20, setup-java v4 và quyền thực thi của gradlew được tự bổ sung. Chưa kiểm thử tương tác, hiển thị hay cài đặt trên giả lập hoặc máy thật. Đây không phải bản phát hành ổn định.

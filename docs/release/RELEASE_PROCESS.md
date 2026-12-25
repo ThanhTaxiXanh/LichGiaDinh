@@ -6,6 +6,10 @@
 
 Phiên bản nguồn 0.2.0 (2). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play.
 
+## Bản 0.2.0 (2) đã xác minh trên CI
+
+[Tải LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004/artifacts/17834166939) và giải nén để lấy `LichGiaDinh-debug.apk` (10.795.488 byte). [Android CI #4](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51748240004) trên `27efcdd` đạt 16/16 kiểm thử đơn vị, lint và xác minh APK. Chưa kiểm thử cài đặt trên thiết bị.
+
 ## Bản 0.1.0 đã xác minh (tên APK cũ)
 
 [Android CI lần 2](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493) thành công cho commit `9c5490d`: biên dịch, 8 kiểm thử, lint và kiểm tra chữ ký APK đều đạt. [Tải trực tiếp artifact LichViet-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51740024493/artifacts/17830152895) (zip 10.280.017 byte, bên trong `LichViet-debug.apk` 10.762.720 byte). Đây là bản debug, chưa kiểm thử cài đặt trên thiết bị thật.
