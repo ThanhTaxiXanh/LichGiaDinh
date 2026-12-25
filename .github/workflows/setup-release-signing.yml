@@ -27,7 +27,8 @@ jobs:
             exit 0
           fi
           password="$(openssl rand -hex 16)"
-          temp_keystore="$(mktemp)"
+          temp_dir="$(mktemp -d)"
+          temp_keystore="$temp_dir/release.keystore"
           keytool -genkeypair -noprompt \
             -keystore "$temp_keystore" \
             -storetype PKCS12 \
@@ -39,7 +40,7 @@ jobs:
             -keypass "$password" \
             -dname "CN=Lich Gia Dinh, OU=Android, O=ThanhTaxiXanh, L=Vietnam, C=VN"
           base64 -w0 "$temp_keystore" > signing/release.keystore.b64
-          rm -f "$temp_keystore"
+          rm -rf "$temp_dir"
           printf 'storePassword=%s\nkeyAlias=lichgiadinh\nkeyPassword=%s\n' "$password" "$password" > signing/signing.properties
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

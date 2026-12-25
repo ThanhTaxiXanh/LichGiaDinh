@@ -22,14 +22,17 @@ data class UpdateActions(
 @Composable
 internal fun UpdateSection(state: UpdateUiState, actions: UpdateActions) {
     val colors = MaterialTheme.colorScheme
-    Text(
-        uiText(
-            "Phiên bản hiện tại: ${state.currentVersionName} (build ${state.currentVersionCode})",
-            "Current version: ${state.currentVersionName} (build ${state.currentVersionCode})"
-        ),
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Medium
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    if (state.currentVersionName.isNotBlank()) {
+        Text(
+            uiText(
+                "Phiên bản hiện tại: ${state.currentVersionName} (build ${state.currentVersionCode})",
+                "Current version: ${state.currentVersionName} (build ${state.currentVersionCode})"
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium
+        )
+    }
     Row(
         Modifier.fillMaxWidth()
             .testTag("settings-auto-update")
@@ -125,4 +128,5 @@ internal fun UpdateSection(state: UpdateUiState, actions: UpdateActions) {
         style = MaterialTheme.typography.bodySmall,
         color = colors.onSurfaceVariant
     )
+    }
 }
