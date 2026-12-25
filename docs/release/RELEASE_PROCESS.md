@@ -1,6 +1,6 @@
 # Bản cài thử trên điện thoại
 
-Hướng dẫn đầy đủ về tải, cài, nâng cấp giữ dữ liệu và danh sách kiểm thử trên máy thật: [DEVICE_TEST_GUIDE](../testing/DEVICE_TEST_GUIDE.md). Changelog: [CHANGELOG](CHANGELOG.md).
+Hướng dẫn đầy đủ về tải, cài, nâng cấp giữ dữ liệu và danh sách kiểm thử trên máy thật: [DEVICE_TEST_GUIDE](../testing/DEVICE_TEST_GUIDE.md). Changelog: [CHANGELOG](CHANGELOG.md). Khóa ký release cố định đã được tạo và lưu trong `signing/`; ứng dụng kiểm tra cập nhật từ GitHub Releases mới nhất (tệp `update.json` + `LichViet-release.apk`).
 
 1. Đăng nhập GitHub và mở [Actions](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions). Chọn lần **Android CI** thành công của đúng commit hoặc **Android Build → Run workflow** trên nhánh có workflow. Với bản phát hành nội bộ, chạy **Release Build** (`release.yml`): luôn có APK debug và báo cáo; chọn `build_release=true` khi đã cấu hình đủ secrets ký release để có thêm `LichViet-release.apk` và `LichViet.aab`. Mục Summary ghi package, phiên bản, số build, kích thước theo byte, SHA-256 và liên kết tải.
 2. Ở Artifacts tải `LichGiaDinh-debug` (hoặc `LichViet-release`) và giải nén. `android-reports`, `release-reports` hoặc `android-instrumented-reports` chứa kết quả kiểm thử, lint, logcat và ảnh khi có. Không cài bản từ nguồn khác.
