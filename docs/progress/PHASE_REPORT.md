@@ -194,3 +194,22 @@ Giới hạn: kiểm thử bằng JVM/Robolectric, chưa kiểm thử trên đi�
 - [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51769265752/artifacts/17841882900): ZIP 108.472 byte.
 
 Giới hạn: kiểm thử bằng JVM/Robolectric, chưa kiểm thử trên điện thoại thật bàn phím và ô địa chỉ nhiều dòng, hộp chọn ứng dụng chia sẻ thật, clipboard hệ thống thực tế, xoay màn hình/chữ lớn trong màn Văn khấn hay bắt gói mạng xác nhận không gửi dữ liệu khấn (mã nguồn không gọi mạng trong luồng văn khấn). Nội dung bài khấn là tiếng Việt; English vẫn chỉ áp dụng cho điều hướng và Cài đặt. Chưa có widget. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
+
+
+
+## Mốc widget màn hình chính — 0.9.0 (9)
+
+Đã thêm widget Android Lịch Gia Đình trên màn hình chính (resize ngang/dọc, nhiều bản, target 2×2, min 110dp) với `CalendarWidgetEngine` thuần Kotlin dựng nội dung từ ngày hôm nay theo múi giờ đã chọn: thứ và ngày dương, ngày âm kèm năm Can Chi, Can Chi ngày/tháng/năm, dịp mùng 1/rằm/ngày lễ và tối đa ba sự kiện sắp tới. Nội dung theo kích thước: bản nhỏ hiển thị gọn ngày âm và Can Chi ngày, ẩn dịp/sự kiện; bản vừa hiển thị đầy đủ kèm một sự kiện; bản lớn hiển thị tối đa ba sự kiện và dòng Chưa có sự kiện sắp tới khi rỗng. `RemoteViews` dùng nền bo góc sáng/tối và màu chữ theo bảng màu, chế độ Sáng/Tối/Theo hệ thống đang chọn (đọc chung DataStore `settings`), danh mục ngày lễ từ Room (lỗi thì dùng bản đóng gói) và sự kiện từ Room; không lưu bản sao, không gọi mạng, Room vẫn schema 4.
+
+Chạm widget mở `MainActivity` với action `OPEN_DAY` và epochDay của ngày đang hiển thị; `CalendarViewModel.openExternal` chọn đúng ngày đó kể cả khi tiến trình chưa tải xong. Widget tự cập nhật khi thêm/đổi kích thước, qua báo thức `AlarmManager.setAndAllowWhileIdle` đặt sau nửa đêm theo múi giờ lịch (hủy khi không còn widget), qua broadcast hệ thống đổi ngày/giờ/múi giờ và khởi động lại/cập nhật gói, khi mở ứng dụng và sau khi lưu/xóa sự kiện hoặc đổi cài đặt giao diện/múi giờ. Cập nhật nền giới hạn bởi báo thức không chính xác nên có thể trễ trong Doze; đã ghi rõ trong tài liệu. Nâng phiên bản 0.9.0 (9), User-Agent `LichGiaDinh/0.9.0 (Android)`.
+
+Đã thêm 14 kiểm thử: 8 kiểm thử JVM `WidgetEngineTest` (nội dung ngày Tết 29/01/2025, Can Chi khớp engine, thứ tự/giới hạn sự kiện, kiểu tháng truyền thống, trạng thái rỗng trung thực, nội dung nhỏ/vừa/lớn, thiếu danh mục ngày lễ, ngưỡng kích thước, kẹp ngày 1900–2100) và 6 kiểm thử Robolectric `WidgetProviderTest` (áp dụng RemoteViews cho bản lớn/nhỏ/vừa kiểm tra chữ, sự kiện, màu bảng màu và ẩn/hiện; Intent mở đúng ngày; báo thức nửa đêm theo múi giờ và hủy; provider nhận broadcast hệ thống/gỡ widget không lỗi). Lần CI #18 đã bắt một ca kiểm thử báo thức so mốc cố định với thời điểm chạy thật, đã sửa và chạy lại.
+
+### Android CI #19 — 0.9.0 (9), đạt
+
+[Job 160053234948](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51772574161/job/160053234948) của commit `6839eeb` trên `main` hoàn tất thành công ngày 25/12/2026: biên dịch Kotlin, 9 ca `calendar-engine`, 8 ca `astrology-engine` và 111 ca `app` (128 đạt, 0 lỗi, 0 bỏ qua), Android Lint, đóng gói và xác minh chữ ký/package/version 0.9.0 (9)/activity APK debug đều đạt.
+
+- [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51772574161/artifacts/17844035848): ZIP 11.312.580 byte chứa `LichGiaDinh-debug.apk` 11.813.257 byte; SHA-256 APK `a3d041cbaad98985d8ced4a87cc3d9ad9a794fce2ddde150de9614d27acbe585`; SHA-256 ZIP `90d4765c053dd2631378dd4c07f90bf61da0e053448498b8a6d6142056b83256`.
+- [Báo cáo kiểm thử và lint](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51772574161/artifacts/17843117924): ZIP 116.298 byte.
+
+Giới hạn: kiểm thử bằng JVM/Robolectric với RemoteViews áp dụng trên Robolectric, chưa kiểm thử trên launcher/thiết bị thật việc thêm widget, kéo đổi kích thước, hiển thị màu tối/sáng theo launcher, chạm mở đúng ngày khi ứng dụng chưa mở hoặc đang mở, cập nhật sau nửa đêm trong Doze/tiết kiệm pin, khôi phục sau khởi động lại thật hay giới hạn chạy nền theo hãng. English vẫn chỉ áp dụng cho điều hướng/Cài đặt; widget dùng tiếng Việt theo nội dung lịch. CI còn cảnh báo Node.js 20, setup-java v4 và quyền thực thi `gradlew`. Không thực hiện mốc khác.
