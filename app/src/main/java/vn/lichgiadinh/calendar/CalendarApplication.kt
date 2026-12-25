@@ -5,6 +5,7 @@ import androidx.room.Room
 import java.time.Clock
 import java.time.ZoneOffset
 import vn.lichgiadinh.calendar.weather.AndroidLocationProvider
+import vn.lichgiadinh.calendar.weather.LocationProvider
 import vn.lichgiadinh.calendar.weather.OpenMeteoRemote
 import vn.lichgiadinh.calendar.weather.WeatherRepository
 
@@ -24,7 +25,7 @@ class CalendarApplication : Application() {
         WeatherRepository(database.weather(), OpenMeteoRemote(), clock)
     }
 
-    val locationProvider: AndroidLocationProvider by lazy {
+    val locationProvider: LocationProvider by lazy {
         AndroidLocationProvider(this)
     }
 }

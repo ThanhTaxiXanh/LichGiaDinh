@@ -59,7 +59,7 @@ abstract class CalendarDatabase : RoomDatabase() {
     abstract fun weather(): WeatherDao
 }
 
-val MIGRATION_1_2 = object : Migration(1, 2) {
+val MIGRATION_1_2: Migration = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `weather_cache` (" +
