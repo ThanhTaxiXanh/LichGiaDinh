@@ -88,12 +88,9 @@ object PrayerEngine {
     }
 
     fun search(query: String): List<Prayer> {
-        val tokens = normalize(query).split(' ').filter { it.isNotEmpty() }
-        if (tokens.isEmpty()) return PrayerLibrary.prayers
-        return PrayerLibrary.prayers.filter { prayer ->
-            val haystack = searchableText(prayer)
-            tokens.all { it in haystack }
-        }
+        val needle = normalize(query)
+        if (needle.isEmpty()) return PrayerLibrary.prayers
+        return PrayerLibrary.prayers.filter { searchableText(it).contains(needle) }
     }
 
     private fun searchableText(prayer: Prayer): String = buildString {

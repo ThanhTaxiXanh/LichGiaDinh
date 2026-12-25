@@ -66,7 +66,9 @@ class PrayerEngineTest {
         assertFalse(PrayerEngine.matches(PrayerOccasion.RAM_THANG_GIENG, tet))
         assertEquals(PrayerOccasion.MUNG_1_TET, PrayerEngine.matchingPrayers(tet).first().occasion)
 
-        val giaoThua = VietnameseCalendar.lunarToSolar(LunarDate(2024, 12, 30))
+        val lastLength = VietnameseCalendar.lunarMonth(2024, 12).length
+        val giaoThua = VietnameseCalendar.lunarToSolar(LunarDate(2024, 12, lastLength))
+        assertEquals(tet.minusDays(1), giaoThua)
         assertTrue(PrayerEngine.matches(PrayerOccasion.GIAO_THUA, giaoThua))
         assertFalse(PrayerEngine.matches(PrayerOccasion.GIAO_THUA, giaoThua.minusDays(1)))
         assertFalse(PrayerEngine.matches(PrayerOccasion.MUNG_1_TET, giaoThua))
