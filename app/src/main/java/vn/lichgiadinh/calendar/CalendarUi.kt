@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -151,30 +152,35 @@ fun CalendarApp(
                                 route == "today" || route == "prayers",
                                 { switch("today") },
                                 { Icon(Icons.Default.Home, null) },
+                                modifier = Modifier.testTag("nav-today"),
                                 label = { Text(uiText("Hôm nay", "Today")) }
                             )
                             NavigationRailItem(
                                 route == "month",
                                 { switch("month") },
                                 { Icon(Icons.Default.DateRange, null) },
+                                modifier = Modifier.testTag("nav-month"),
                                 label = { Text(uiText("Lịch", "Calendar")) }
                             )
                             NavigationRailItem(
                                 route == "weather",
                                 { switch("weather") },
                                 { WeatherGlyph(2, true, 24.dp) },
+                                modifier = Modifier.testTag("nav-weather"),
                                 label = { Text(uiText("Thời tiết", "Weather")) }
                             )
                             NavigationRailItem(
                                 route == "events",
                                 { switch("events") },
                                 { Icon(Icons.Default.List, null) },
+                                modifier = Modifier.testTag("nav-events"),
                                 label = { Text(uiText("Sự kiện", "Events")) }
                             )
                             NavigationRailItem(
                                 route == "settings",
                                 { switch("settings") },
                                 { Icon(Icons.Default.Settings, null) },
+                                modifier = Modifier.testTag("nav-settings"),
                                 label = { Text(uiText("Cài đặt", "Settings")) }
                             )
                         }
@@ -269,30 +275,35 @@ fun CalendarApp(
                                     route == "today" || route == "prayers",
                                     { switch("today") },
                                     { Icon(Icons.Default.Home, null) },
+                                    modifier = Modifier.testTag("nav-today"),
                                     label = { Text(uiText("Hôm nay", "Today")) }
                                 )
                                 NavigationBarItem(
                                     route == "month",
                                     { switch("month") },
                                     { Icon(Icons.Default.DateRange, null) },
+                                    modifier = Modifier.testTag("nav-month"),
                                     label = { Text(uiText("Lịch", "Calendar")) }
                                 )
                                 NavigationBarItem(
                                     route == "weather",
                                     { switch("weather") },
                                     { WeatherGlyph(2, true, 24.dp) },
+                                    modifier = Modifier.testTag("nav-weather"),
                                     label = { Text(uiText("Thời tiết", "Weather")) }
                                 )
                                 NavigationBarItem(
                                     route == "events",
                                     { switch("events") },
                                     { Icon(Icons.Default.List, null) },
+                                    modifier = Modifier.testTag("nav-events"),
                                     label = { Text(uiText("Sự kiện", "Events")) }
                                 )
                                 NavigationBarItem(
                                     route == "settings",
                                     { switch("settings") },
                                     { Icon(Icons.Default.Settings, null) },
+                                    modifier = Modifier.testTag("nav-settings"),
                                     label = { Text(uiText("Cài đặt", "Settings")) }
                                 )
                             }

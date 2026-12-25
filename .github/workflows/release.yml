@@ -1,0 +1,179 @@
+name: Release Build
+on:
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: 'Build signed LichViet-release.apk and LichViet.aab when signing secrets are configured'
+        required: false
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(find "$sdk_root/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -1)"
+          fi
+          test -x "$sdkmanager"
+          if [ ! -f "$sdk_root/platforms/android-35/android.jar" ] || [ ! -x "$sdk_root/build-tools/35.0.0/aapt" ]; then
+            "$sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Regression compile
+        run: bash gradlew :app:compileDebugKotlin --stacktrace
+      - name: Regression unit tests
+        run: |
+          bash gradlew :calendar-engine:test :astrology-engine:test :app:testDebugUnitTest --continue --console=plain
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          for module in ('calendar-engine', 'astrology-engine', 'app'):
+              reports = pathlib.Path(module, 'build/test-results').glob('**/TEST-*.xml')
+              suites = [ET.parse(report).getroot() for report in reports]
+              counts = {key: sum(int(s.get(key, '0')) for s in suites) for key in ('tests', 'failures', 'errors', 'skipped')}
+              print(f'::notice title={module}::{counts}')
+              if not counts['tests'] or any(counts[k] for k in ('failures', 'errors', 'skipped')):
+                  raise SystemExit(f'Incomplete tests: {module}')
+          PY
+      - name: Regression lint
+        run: bash gradlew :app:lintDebug --stacktrace
+      - name: Build and verify debug APK
+        run: |
+          set -euo pipefail
+          bash gradlew :app:assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk LichGiaDinh-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify LichGiaDinh-debug.apk
+          "$tools/aapt" dump badging LichGiaDinh-debug.apk > badging-debug.txt
+          grep -F "package: name='vn.lichgiadinh.calendar'" badging-debug.txt
+          grep -F "launchable-activity: name='vn.lichgiadinh.calendar.MainActivity'" badging-debug.txt
+          python3 - <<'PY'
+          import re
+          line = open('badging-debug.txt', encoding='utf-8').readline()
+          match = re.search(r"versionCode='(\d+)' versionName='([^']+)'", line)
+          if not match:
+              raise SystemExit('Could not read version from APK badging')
+          open('build-info.txt', 'w', encoding='utf-8').write(
+              f"package=vn.lichgiadinh.calendar\nversionCode={match.group(1)}\nversionName={match.group(2)}\n"
+          )
+          print(f"::notice title=Version::versionCode={match.group(1)} versionName={match.group(2)}")
+          PY
+          {
+            cat build-info.txt
+            stat -c '%n: %s bytes' LichGiaDinh-debug.apk
+            sha256sum LichGiaDinh-debug.apk
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prepare changelog
+        run: |
+          set -euo pipefail
+          {
+            echo "# Lịch Gia Đình — changelog bản dựng"
+            echo
+            sed -n '1,45p' docs/release/CHANGELOG.md
+            echo
+            echo "## Commit gần đây"
+            git log --pretty=format:'- %h %s' -n 15
+            echo
+          } > changelog.txt
+          head -25 changelog.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        id: debug_apk
+        with:
+          name: LichGiaDinh-debug
+          path: |
+            LichGiaDinh-debug.apk
+            build-info.txt
+            changelog.txt
+          if-no-files-found: error
+      - run: echo '[Tải LichGiaDinh-debug](${{ steps.debug_apk.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+      - name: Check signing secrets and release request
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          BUILD_RELEASE: ${{ inputs.build_release }}
+        run: |
+          set -euo pipefail
+          if [ "$BUILD_RELEASE" != "true" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Chưa yêu cầu bản release (build_release=false); chỉ tạo APK debug." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Thiếu secrets ký release (RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD); chỉ tạo APK debug." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Build signed release APK and AAB
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          export RELEASE_STORE_PASSWORD="$STORE_PASSWORD"
+          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          bash gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk LichViet-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab LichViet.aab
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose LichViet-release.apk
+          "$tools/aapt" dump badging LichViet-release.apk > badging-release.txt
+          grep -F "package: name='vn.lichgiadinh.calendar'" badging-release.txt
+          grep -F "launchable-activity: name='vn.lichgiadinh.calendar.MainActivity'" badging-release.txt
+          {
+            head -1 badging-release.txt
+            stat -c '%n: %s bytes' LichViet-release.apk LichViet.aab
+            sha256sum LichViet-release.apk LichViet.aab
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f "$RUNNER_TEMP/release.keystore"
+      - uses: actions/upload-artifact@v4
+        if: steps.signing.outputs.ready == 'true'
+        id: release_files
+        with:
+          name: LichViet-release
+          path: |
+            LichViet-release.apk
+            LichViet.aab
+            badging-release.txt
+          if-no-files-found: error
+      - name: Add release download link
+        if: steps.signing.outputs.ready == 'true'
+        run: echo '[Tải LichViet-release.apk và LichViet.aab](${{ steps.release_files.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save release reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+            app/schemas/
+            badging-debug.txt
+            badging-release.txt
+            build-info.txt
+            changelog.txt
+          if-no-files-found: warn

@@ -1,10 +1,12 @@
 # Bản cài thử trên điện thoại
 
-1. Đăng nhập GitHub và mở [Actions](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions). Chọn lần **Android CI** thành công của đúng commit hoặc **Android Build → Run workflow** trên nhánh có workflow. Hai luồng dùng chung quy trình. Kiểm tra mục Summary để đọc package, phiên bản, số build, kích thước theo byte và SHA-256.
-2. Ở Artifacts tải `LichGiaDinh-debug` và giải nén. `android-reports` chứa kết quả kiểm thử và lint. Không cài bản từ nguồn khác.
-3. Trên Android 8 trở lên, chạm `LichGiaDinh-debug.apk`. Nếu được hỏi, chỉ bật quyền cài từ nguồn này cho trình quản lý tệp trong lúc cài rồi tắt lại. Mở Lịch Gia Đình khi đang tắt mạng.
+Hướng dẫn đầy đủ về tải, cài, nâng cấp giữ dữ liệu và danh sách kiểm thử trên máy thật: [DEVICE_TEST_GUIDE](../testing/DEVICE_TEST_GUIDE.md). Changelog: [CHANGELOG](CHANGELOG.md).
 
-Phiên bản nguồn 0.9.0 (9). Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Mốc này không sử dụng khóa phát hành, không tạo AAB hoặc phát hành lên Google Play. Bản 0.9.0 bổ sung widget màn hình chính hiển thị ngày dương, ngày âm, Can Chi, ngày lễ và sự kiện sắp tới theo kích thước, dùng chung cài đặt và dữ liệu ứng dụng; Room vẫn schema 4. Sau khi cài, thêm widget Lịch Gia Đình từ màn hình chính; chưa kiểm thử thao tác thêm/đổi kích thước trên launcher thật trong mốc này.
+1. Đăng nhập GitHub và mở [Actions](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions). Chọn lần **Android CI** thành công của đúng commit hoặc **Android Build → Run workflow** trên nhánh có workflow. Với bản phát hành nội bộ, chạy **Release Build** (`release.yml`): luôn có APK debug và báo cáo; chọn `build_release=true` khi đã cấu hình đủ secrets ký release để có thêm `LichViet-release.apk` và `LichViet.aab`. Mục Summary ghi package, phiên bản, số build, kích thước theo byte, SHA-256 và liên kết tải.
+2. Ở Artifacts tải `LichGiaDinh-debug` (hoặc `LichViet-release`) và giải nén. `android-reports`, `release-reports` hoặc `android-instrumented-reports` chứa kết quả kiểm thử, lint, logcat và ảnh khi có. Không cài bản từ nguồn khác.
+3. Trên Android 8 trở lên, chạm `LichGiaDinh-debug.apk` (hoặc `LichViet-release.apk`). Nếu được hỏi, chỉ bật quyền cài từ nguồn này cho trình quản lý tệp trong lúc cài rồi tắt lại. Mở Lịch Gia Đình khi đang tắt mạng.
+
+Phiên bản nguồn 0.10.0 (10). Mỗi lần đẩy mã, Android CI chạy thêm kiểm thử instrumented trên emulator Android 34 (`android-instrumented-tests.yml`) song song với build debug/lint/unit test. `release.yml` chạy tay luôn tạo APK debug; chỉ tạo `LichViet-release.apk` và `LichViet.aab` khi được yêu cầu và có đủ secrets ký release. Chữ ký debug của runner có thể khác giữa các lần chạy; không ghi đè được bản khác chữ ký. Không xóa dữ liệu để ép cập nhật. Không tự đăng Google Play; không tuyên bố ổn định trên máy thật khi chưa kiểm thử theo hướng dẫn. Bản 0.10.0 thêm kiểm thử instrumented và quy trình release; 0.9.0 đã thêm widget màn hình chính; Room vẫn schema 4.
 
 ## Bản 0.9.0 (9) đã xác minh trên CI
 
