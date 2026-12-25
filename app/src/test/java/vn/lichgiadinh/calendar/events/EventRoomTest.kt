@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
 import vn.lichgiadinh.calendar.CalendarDatabase
 import vn.lichgiadinh.calendar.MIGRATION_1_2
 import vn.lichgiadinh.calendar.MIGRATION_2_3
+import vn.lichgiadinh.calendar.MIGRATION_3_4
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -40,7 +41,7 @@ class EventRoomTest {
 
     private fun open(): CalendarDatabase =
         Room.databaseBuilder(context, CalendarDatabase::class.java, databaseName)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
             .also { database = it }
@@ -57,7 +58,8 @@ class EventRoomTest {
                 year = 2025,
                 month = 8,
                 day = 15,
-                repeat = EventRepeat.YEARLY
+                repeat = EventRepeat.YEARLY,
+                reminderDaysBefore = 2
             )
         )
         assertTrue(id > 0L)
@@ -74,11 +76,13 @@ class EventRoomTest {
         assertEquals("Nhớ mua hoa", loaded.note)
         assertEquals(15, loaded.day)
         assertEquals(8, loaded.month)
+        assertEquals(2, loaded.reminderDaysBefore)
 
-        secondRepository.save(loaded.copy(title = "Giỗ ông bà", note = "Đã sửa"))
+        secondRepository.save(loaded.copy(title = "Giỗ ông bà", note = "Đã sửa", reminderDaysBefore = 0))
         val updated = secondRepository.all().single()
         assertEquals("Giỗ ông bà", updated.title)
         assertEquals("Đã sửa", updated.note)
+        assertEquals(0, updated.reminderDaysBefore)
         assertEquals(id, updated.id)
         assertEquals(listOf("Giỗ ông bà"), secondRepository.events.first().map { it.title })
 

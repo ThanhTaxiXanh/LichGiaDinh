@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import vn.lichgiadinh.calendar.notifications.ReminderScheduler
 import vn.lichgiadinh.engine.LunarDate
 import vn.lichgiadinh.engine.VietnameseCalendar
 
@@ -39,8 +40,11 @@ data class EventEditorState(
     val leap: Boolean = false,
     val leapAvailable: Boolean = false,
     val repeat: EventRepeat = EventRepeat.NONE,
+    val reminderChoice: ReminderChoice = ReminderChoice.NONE,
+    val customReminderDays: String = "7",
     val titleError: String? = null,
     val dateError: String? = null,
+    val reminderError: String? = null,
     val preview: String? = null
 ) {
     fun toInput(): EventFormInput = EventFormInput(
@@ -52,7 +56,9 @@ data class EventEditorState(
         month = month,
         day = day,
         leap = leap,
-        repeat = repeat
+        repeat = repeat,
+        reminderChoice = reminderChoice,
+        customReminderDays = customReminderDays
     )
 }
 
@@ -68,7 +74,8 @@ data class EventsUiState(
 )
 
 class EventViewModel(
-    private val repository: EventRepository
+    private val repository: EventRepository,
+    private val reminders: ReminderScheduler = ReminderScheduler.NoOp
 ) : ViewModel() {
     private val current = MutableStateFlow(EventsUiState())
     val state = current.asStateFlow()
@@ -138,6 +145,14 @@ class EventViewModel(
         updateEditor { it.copy(repeat = value) }
     }
 
+    fun setReminderChoice(value: ReminderChoice) {
+        updateEditor { it.copy(reminderChoice = value, reminderError = null) }
+    }
+
+    fun setCustomReminderDays(value: String) {
+        updateEditor { it.copy(customReminderDays = value, reminderError = null) }
+    }
+
     fun setDay(value: String) {
         updateEditor { deriveEditor(it.copy(day = value)) }
     }
@@ -173,7 +188,9 @@ class EventViewModel(
                     id = editor.id,
                     title = editor.title,
                     note = editor.note,
-                    repeat = editor.repeat
+                    repeat = editor.repeat,
+                    reminderChoice = editor.reminderChoice,
+                    customReminderDays = editor.customReminderDays
                 ),
                 message = null
             )
@@ -190,7 +207,8 @@ class EventViewModel(
                 state.copy(
                     editor = state.editor?.copy(
                         titleError = result.titleError,
-                        dateError = result.dateError
+                        dateError = result.dateError,
+                        reminderError = result.reminderError
                     )
                 )
             }
@@ -200,13 +218,19 @@ class EventViewModel(
             current.update { it.copy(saving = true, message = null) }
             try {
                 repository.save(event)
+                val remindersOk = refreshReminders()
                 val today = repository.today()
                 val base = EventEngine.baseSolarDate(event)
                 val targetTab = if (
                     event.repeat == EventRepeat.NONE && base != null && base < today
                 ) EventTab.PAST else EventTab.UPCOMING
                 current.update {
-                    it.copy(editor = null, saving = false, tab = targetTab, message = null)
+                    it.copy(
+                        editor = null,
+                        saving = false,
+                        tab = targetTab,
+                        message = if (remindersOk) null else "Đã lưu sự kiện nhưng chưa lập được nhắc. Kiểm tra quyền báo thức."
+                    )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -235,13 +259,28 @@ class EventViewModel(
         viewModelScope.launch {
             try {
                 repository.delete(eventId)
-                current.update { it.copy(detail = null, message = null) }
+                val remindersOk = refreshReminders()
+                current.update {
+                    it.copy(
+                        detail = null,
+                        message = if (remindersOk) null else "Đã xóa sự kiện nhưng chưa cập nhật được nhắc."
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 current.update { it.copy(message = "Không xóa được sự kiện. Thử lại.") }
             }
         }
+    }
+
+    private suspend fun refreshReminders(): Boolean = try {
+        reminders.rescheduleAll()
+        true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false
     }
 
     private fun updateEditor(transform: (EventEditorState) -> EventEditorState) {
@@ -272,19 +311,32 @@ class EventViewModel(
         return deriveEditor(base)
     }
 
-    private fun editorFor(event: Event): EventEditorState = deriveEditor(
-        EventEditorState(
-            id = event.id,
-            title = event.title,
-            note = event.note,
-            calendar = event.calendar,
-            year = event.year.toString(),
-            month = event.month.toString(),
-            day = event.day.toString(),
-            leap = event.leap,
-            repeat = event.repeat
+    private fun editorFor(event: Event): EventEditorState {
+        val choice = when (event.reminderDaysBefore) {
+            null -> ReminderChoice.NONE
+            0 -> ReminderChoice.ON_DAY
+            1 -> ReminderChoice.ONE_DAY
+            2 -> ReminderChoice.TWO_DAYS
+            3 -> ReminderChoice.THREE_DAYS
+            else -> ReminderChoice.CUSTOM
+        }
+        val customDays = event.reminderDaysBefore?.takeIf { it > 3 }?.toString() ?: "7"
+        return deriveEditor(
+            EventEditorState(
+                id = event.id,
+                title = event.title,
+                note = event.note,
+                calendar = event.calendar,
+                year = event.year.toString(),
+                month = event.month.toString(),
+                day = event.day.toString(),
+                leap = event.leap,
+                repeat = event.repeat,
+                reminderChoice = choice,
+                customReminderDays = customDays
+            )
         )
-    )
+    }
 
     private fun convertEditor(
         editor: EventEditorState,
@@ -324,7 +376,9 @@ class EventViewModel(
             id = editor.id,
             title = editor.title,
             note = editor.note,
-            repeat = editor.repeat
+            repeat = editor.repeat,
+            reminderChoice = editor.reminderChoice,
+            customReminderDays = editor.customReminderDays
         )
     }
 
@@ -334,7 +388,8 @@ class EventViewModel(
             leap = editor.leap && available,
             leapAvailable = available,
             titleError = null,
-            dateError = null
+            dateError = null,
+            reminderError = null
         )
         return cleaned.copy(preview = previewFor(cleaned))
     }

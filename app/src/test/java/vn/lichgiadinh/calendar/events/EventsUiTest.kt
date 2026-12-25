@@ -204,4 +204,37 @@ class EventsUiTest {
         compose.onNodeWithTag("event-upcoming-11").performClick()
         assertEquals(LocalDate.of(2026, 1, 2), selected)
     }
+
+    @Test
+    fun editorForwardsReminderChoiceAndCustomDaysWithValidationMessage() {
+        val editor = EventEditorState(
+            title = "Họp",
+            calendar = EventCalendar.SOLAR,
+            year = "2026",
+            month = "12",
+            day = "25",
+            reminderChoice = ReminderChoice.CUSTOM,
+            customReminderDays = "",
+            reminderError = "Nhập số ngày từ 1 đến 30."
+        )
+        var choice: ReminderChoice? = null
+        var days = ""
+        compose.setContent {
+            CalendarTheme {
+                EventsScreen(
+                    state = EventsUiState(loading = false, editor = editor),
+                    actions = EventActions(
+                        onReminderChoice = { choice = it },
+                        onCustomReminderDays = { days = it }
+                    )
+                )
+            }
+        }
+        compose.onNodeWithText("Nhắc nhở").assertExists()
+        compose.onNodeWithText("Nhập số ngày từ 1 đến 30.").assertExists()
+        compose.onNodeWithTag("event-reminder-days").performScrollTo().performTextInput("7")
+        assertEquals("7", days)
+        compose.onNodeWithTag("event-reminder-ONE_DAY").performScrollTo().performClick()
+        assertEquals(ReminderChoice.ONE_DAY, choice)
+    }
 }

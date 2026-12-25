@@ -55,8 +55,18 @@ data class Event(
     val month: Int,
     val day: Int,
     val leap: Boolean = false,
-    val repeat: EventRepeat = EventRepeat.NONE
+    val repeat: EventRepeat = EventRepeat.NONE,
+    val reminderDaysBefore: Int? = null
 )
+
+enum class ReminderChoice(val label: String) {
+    NONE("Không nhắc"),
+    ON_DAY("Đúng ngày"),
+    ONE_DAY("Trước 1 ngày"),
+    TWO_DAYS("Trước 2 ngày"),
+    THREE_DAYS("Trước 3 ngày"),
+    CUSTOM("Tùy chỉnh")
+}
 
 data class EventFormInput(
     val id: Long = 0L,
@@ -67,13 +77,16 @@ data class EventFormInput(
     val month: String,
     val day: String,
     val leap: Boolean,
-    val repeat: EventRepeat
+    val repeat: EventRepeat,
+    val reminderChoice: ReminderChoice = ReminderChoice.NONE,
+    val customReminderDays: String = "7"
 )
 
 data class EventValidation(
     val event: Event? = null,
     val titleError: String? = null,
-    val dateError: String? = null
+    val dateError: String? = null,
+    val reminderError: String? = null
 ) {
     val valid: Boolean get() = event != null
 }
@@ -105,8 +118,14 @@ object EventEngine {
             input.day.trim().toIntOrNull(),
             input.leap
         )
-        if (titleError != null || dateError != null) {
-            return EventValidation(titleError = titleError, dateError = dateError)
+        val reminder = validateReminder(input.reminderChoice, input.customReminderDays)
+        val reminderError = reminder.second
+        if (titleError != null || dateError != null || reminderError != null) {
+            return EventValidation(
+                titleError = titleError,
+                dateError = dateError,
+                reminderError = reminderError
+            )
         }
         val event = Event(
             id = input.id,
@@ -117,10 +136,25 @@ object EventEngine {
             month = input.month.trim().toInt(),
             day = input.day.trim().toInt(),
             leap = input.calendar == EventCalendar.LUNAR && input.leap,
-            repeat = input.repeat
+            repeat = input.repeat,
+            reminderDaysBefore = reminder.first
         )
         return EventValidation(event = event)
     }
+
+    private fun validateReminder(choice: ReminderChoice, custom: String): Pair<Int?, String?> =
+        when (choice) {
+            ReminderChoice.NONE -> null to null
+            ReminderChoice.ON_DAY -> 0 to null
+            ReminderChoice.ONE_DAY -> 1 to null
+            ReminderChoice.TWO_DAYS -> 2 to null
+            ReminderChoice.THREE_DAYS -> 3 to null
+            ReminderChoice.CUSTOM -> {
+                val days = custom.trim().toIntOrNull()
+                if (days == null || days !in 1..30) null to "Nhập số ngày từ 1 đến 30."
+                else days to null
+            }
+        }
 
     private fun validateDate(
         calendar: EventCalendar,

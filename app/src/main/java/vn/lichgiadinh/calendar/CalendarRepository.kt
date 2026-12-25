@@ -55,7 +55,7 @@ interface HolidayDao {
         WeatherHourEntity::class,
         EventEntity::class
     ],
-    version = 3
+    version = 4
 )
 abstract class CalendarDatabase : RoomDatabase() {
     abstract fun holidays(): HolidayDao
@@ -94,6 +94,12 @@ val MIGRATION_2_3: Migration = object : Migration(2, 3) {
                 "`year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `day` INTEGER NOT NULL, " +
                 "`leap` INTEGER NOT NULL, `repeatRule` TEXT NOT NULL)"
         )
+    }
+}
+
+val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `events` ADD COLUMN `reminderDaysBefore` INTEGER")
     }
 }
 

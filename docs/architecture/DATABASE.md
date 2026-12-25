@@ -1,6 +1,6 @@
 # Lưu trữ cục bộ
 
-Room `calendar.db`, schema 3 (nâng từ schema 2 bằng `MIGRATION_2_3`, từ schema 1 qua `MIGRATION_1_2`, không xóa dữ liệu). Bảng `holidays` giữ nguyên: khóa chuỗi `id`, `lunar` (âm/dương), `month`, `day`, `title`. Dữ liệu cố định theo năm; không tính lịch nghỉ bù, không lặp lễ vào tháng nhuận. Nạp lần đầu bằng insert IGNORE theo khóa, đọc danh mục nhỏ trong một truy vấn. Khi không đọc được DB dùng danh mục đóng gói và cho biết trạng thái. Xuất schema qua KSP trong artifact báo cáo; thay đổi cấu trúc sau này cần migration, không xóa dữ liệu để sửa lỗi.
+Room `calendar.db`, schema 4 (nâng từ schema 3 bằng `MIGRATION_3_4`, từ schema 2/1 qua các migration trước, không xóa dữ liệu). Bảng `holidays` giữ nguyên: khóa chuỗi `id`, `lunar` (âm/dương), `month`, `day`, `title`. Dữ liệu cố định theo năm; không tính lịch nghỉ bù, không lặp lễ vào tháng nhuận. Nạp lần đầu bằng insert IGNORE theo khóa, đọc danh mục nhỏ trong một truy vấn. Khi không đọc được DB dùng danh mục đóng gói và cho biết trạng thái. Xuất schema qua KSP trong artifact báo cáo; thay đổi cấu trúc sau này cần migration, không xóa dữ liệu để sửa lỗi.
 
 Preferences DataStore `calendar`: khóa `last_day` (Long, epochDay) lưu ngày chọn, `opened_on` lưu ngày Việt Nam khi chọn. Khôi phục cùng ngày; khi mở mới vào ngày khác về hôm nay. Không có dữ liệu hoặc lỗi đọc thì dùng hôm nay. SavedStateHandle ưu tiên trong phiên hiện tại. Không lưu thông tin nhận dạng, tắt sao lưu ứng dụng.
 
@@ -13,4 +13,8 @@ Preferences DataStore `calendar`: khóa `last_day` (Long, epochDay) lưu ngày c
 
 ## Sự kiện — schema 3
 
-- `events`: `id` khóa chính tự tăng, `title`, `note`, `lunar` (0 dương/1 âm), `year`, `month`, `day` lưu ngày gốc theo loại lịch, `leap` lưu cờ tháng nhuận gốc, `repeatRule` lưu `NONE/DAILY/WEEKLY/MONTHLY/YEARLY`. Không lưu ngày dương suy diễn cho sự kiện âm để tránh sai khi đổi năm; `EventEngine` tính lại từ ngày âm gốc. `EventDao.observeAll` phát `Flow` để các màn hình cập nhật đồng bộ; `insert` trả id mới, `update` giữ nguyên id, `delete` theo id. `MIGRATION_2_3` chỉ tạo bảng mới, không đổi bảng thời tiết hay ngày lễ. Chưa kiểm thử nâng cấp schema 2→3 trên máy thật; có kiểm thử Room đóng/mở lại ở schema 3 bằng Robolectric.
+- `events`: `id` khóa chính tự tăng, `title`, `note`, `lunar` (0 dương/1 âm), `year`, `month`, `day` lưu ngày gốc theo loại lịch, `leap` lưu cờ tháng nhuận gốc, `repeatRule` lưu `NONE/DAILY/WEEKLY/MONTHLY/YEARLY`, `reminderDaysBefore` nullable lưu số ngày nhắc trước (NULL không nhắc, 0 đúng ngày, 1–30 trước N ngày). Không lưu ngày dương suy diễn cho sự kiện âm để tránh sai khi đổi năm; `EventEngine` tính lại từ ngày âm gốc. `EventDao.observeAll` phát `Flow` để các màn hình cập nhật đồng bộ; `insert` trả id mới, `update` giữ nguyên id, `delete` theo id. `MIGRATION_2_3` tạo bảng sự kiện; `MIGRATION_3_4` thêm cột `reminderDaysBefore` bằng `ALTER TABLE`, giữ dữ liệu sự kiện cũ với giá trị NULL. Chưa kiểm thử nâng cấp schema 2/3→4 trên máy thật; có kiểm thử Room đóng/mở lại ở schema 4 bằng Robolectric.
+
+## Cài đặt nhắc — DataStore `reminders`
+
+DataStore riêng `reminders` lưu `time_minutes` (Int, mặc định 480 = 08:00), `remind_first_day`, `remind_full_moon`, `remind_new_year_eve` (Boolean, mặc định false) và `scheduled_tokens` (tập chuỗi khóa nhắc đã lập). Tập khóa này cho phép bộ lập lịch hủy đúng PendingIntent cũ trước khi lập lại, kể cả sau khi tiến trình bị dừng hoặc thiết bị khởi động lại. Không lưu nội dung thông báo hay dữ liệu cá nhân ngoài máy.

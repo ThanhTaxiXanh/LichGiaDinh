@@ -44,9 +44,17 @@ data class EventActions(
     val onDay: (String) -> Unit = {},
     val onLeap: (Boolean) -> Unit = {},
     val onRepeat: (EventRepeat) -> Unit = {},
+    val onReminderChoice: (ReminderChoice) -> Unit = {},
+    val onCustomReminderDays: (String) -> Unit = {},
     val onUseToday: () -> Unit = {},
     val onSave: () -> Unit = {}
 )
+
+private fun reminderLabel(daysBefore: Int?): String = when (daysBefore) {
+    null -> "Không nhắc"
+    0 -> "Đúng ngày"
+    else -> "Trước $daysBefore ngày"
+}
 
 @Composable
 internal fun EventsScreen(state: EventsUiState, actions: EventActions) {
@@ -218,6 +226,7 @@ private fun EventDetailDialog(detail: EventDetailState, actions: EventActions) {
                     detail.baseSolar?.let { Text("Dương lịch tương ứng: ${formatEventDate(it)}") }
                 }
                 Text("Lặp lại: ${event.repeat.label}")
+                Text("Nhắc nhở: ${reminderLabel(event.reminderDaysBefore)}")
                 if (detail.past) {
                     Text("Sự kiện đã qua.", color = colors.onSurfaceVariant)
                 } else {
@@ -419,6 +428,44 @@ private fun EventEditorScreen(
                         Text(rule.label, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
+                Text("Nhắc nhở", style = MaterialTheme.typography.titleMedium)
+                ReminderChoice.entries.forEach { choice ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .testTag("event-reminder-${choice.name}")
+                            .selectable(
+                                selected = editor.reminderChoice == choice,
+                                onClick = { actions.onReminderChoice(choice) },
+                                role = Role.RadioButton
+                            )
+                            .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = editor.reminderChoice == choice, onClick = null)
+                        Text(choice.label, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                if (editor.reminderChoice == ReminderChoice.CUSTOM) {
+                    OutlinedTextField(
+                        value = editor.customReminderDays,
+                        onValueChange = { value ->
+                            if (value.length <= 2 && value.all { it.isDigit() }) actions.onCustomReminderDays(value)
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("event-reminder-days"),
+                        label = { Text("Số ngày trước") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = editor.reminderError != null
+                    )
+                }
+                editor.reminderError?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error)
+                }
+                Text(
+                    "Giờ nhắc lấy theo cài đặt chung trong Cài đặt. Quyền thông báo và báo thức chính xác được quản lý ở đó.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
                 OutlinedTextField(
                     value = editor.note,
                     onValueChange = actions.onNote,

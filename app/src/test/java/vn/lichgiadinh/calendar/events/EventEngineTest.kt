@@ -329,4 +329,42 @@ class EventEngineTest {
         assertNull(EventEngine.baseSolarDate(outside))
         assertNull(EventEngine.occurrenceOn(outside, LocalDate.of(2100, 12, 31)))
     }
+
+    @Test fun formValidationMapsReminderOffsetsAndRejectsBadCustomDays() {
+        val base = EventFormInput(
+            title = "Nhắc họp",
+            note = "",
+            calendar = EventCalendar.SOLAR,
+            year = "2026",
+            month = "12",
+            day = "25",
+            leap = false,
+            repeat = EventRepeat.NONE
+        )
+        assertNull(EventEngine.validateForm(base).event!!.reminderDaysBefore)
+        assertEquals(
+            0,
+            EventEngine.validateForm(base.copy(reminderChoice = ReminderChoice.ON_DAY)).event!!.reminderDaysBefore
+        )
+        assertEquals(
+            3,
+            EventEngine.validateForm(base.copy(reminderChoice = ReminderChoice.THREE_DAYS)).event!!.reminderDaysBefore
+        )
+        assertEquals(
+            7,
+            EventEngine.validateForm(
+                base.copy(reminderChoice = ReminderChoice.CUSTOM, customReminderDays = "7")
+            ).event!!.reminderDaysBefore
+        )
+        assertNotNull(
+            EventEngine.validateForm(
+                base.copy(reminderChoice = ReminderChoice.CUSTOM, customReminderDays = "0")
+            ).reminderError
+        )
+        assertNotNull(
+            EventEngine.validateForm(
+                base.copy(reminderChoice = ReminderChoice.CUSTOM, customReminderDays = "31")
+            ).reminderError
+        )
+    }
 }

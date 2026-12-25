@@ -22,7 +22,8 @@ data class EventEntity(
     val month: Int,
     val day: Int,
     val leap: Boolean,
-    val repeatRule: String
+    val repeatRule: String,
+    val reminderDaysBefore: Int? = null
 )
 
 @Dao
@@ -76,7 +77,8 @@ private fun EventEntity.toEvent(): Event = Event(
     month = month,
     day = day,
     leap = leap,
-    repeat = runCatching { EventRepeat.valueOf(repeatRule) }.getOrDefault(EventRepeat.NONE)
+    repeat = runCatching { EventRepeat.valueOf(repeatRule) }.getOrDefault(EventRepeat.NONE),
+    reminderDaysBefore = reminderDaysBefore
 )
 
 private fun Event.toEntity(): EventEntity = EventEntity(
@@ -88,5 +90,6 @@ private fun Event.toEntity(): EventEntity = EventEntity(
     month = month,
     day = day,
     leap = leap,
-    repeatRule = repeat.name
+    repeatRule = repeat.name,
+    reminderDaysBefore = reminderDaysBefore
 )

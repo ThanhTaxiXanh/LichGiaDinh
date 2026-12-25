@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +38,9 @@ import vn.lichgiadinh.calendar.events.EventActions
 import vn.lichgiadinh.calendar.events.EventViewModel
 import vn.lichgiadinh.calendar.events.EventsScreen
 import vn.lichgiadinh.calendar.events.UpcomingEventsSection
+import vn.lichgiadinh.calendar.settings.SettingsActions
+import vn.lichgiadinh.calendar.settings.SettingsScreen
+import vn.lichgiadinh.calendar.settings.SettingsViewModel
 import vn.lichgiadinh.calendar.weather.WeatherGlyph
 import vn.lichgiadinh.calendar.weather.WeatherScreen
 import vn.lichgiadinh.calendar.weather.WeatherSummaryCard
@@ -47,11 +51,13 @@ import vn.lichgiadinh.calendar.weather.WeatherViewModel
 fun CalendarApp(
     model: CalendarViewModel,
     weatherModel: WeatherViewModel,
-    eventModel: EventViewModel
+    eventModel: EventViewModel,
+    settingsModel: SettingsViewModel
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val weather by weatherModel.state.collectAsStateWithLifecycle()
     val events by eventModel.state.collectAsStateWithLifecycle()
+    val settings by settingsModel.state.collectAsStateWithLifecycle()
     val eventActions = remember(eventModel) {
         EventActions(
             onAdd = eventModel::openNew,
@@ -69,8 +75,18 @@ fun CalendarApp(
             onDay = eventModel::setDay,
             onLeap = eventModel::setLeap,
             onRepeat = eventModel::setRepeat,
+            onReminderChoice = eventModel::setReminderChoice,
+            onCustomReminderDays = eventModel::setCustomReminderDays,
             onUseToday = eventModel::useToday,
             onSave = eventModel::save
+        )
+    }
+    val settingsActions = remember(settingsModel) {
+        SettingsActions(
+            onTime = settingsModel::setTime,
+            onFirstDay = settingsModel::setFirstDay,
+            onFullMoon = settingsModel::setFullMoon,
+            onNewYearEve = settingsModel::setNewYearEve
         )
     }
     val nav = rememberNavController()
@@ -117,6 +133,12 @@ fun CalendarApp(
                                 { Icon(Icons.Default.List, null) },
                                 label = { Text("Sự kiện") }
                             )
+                            NavigationRailItem(
+                                route == "settings",
+                                { switch("settings") },
+                                { Icon(Icons.Default.Settings, null) },
+                                label = { Text("Cài đặt") }
+                            )
                         }
                     }
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -152,6 +174,9 @@ fun CalendarApp(
                                     }
                                     composable("events") {
                                         EventsScreen(events, eventActions)
+                                    }
+                                    composable("settings") {
+                                        SettingsScreen(settings, settingsActions)
                                     }
                                 }
                             }
@@ -191,6 +216,12 @@ fun CalendarApp(
                                     { switch("events") },
                                     { Icon(Icons.Default.List, null) },
                                     label = { Text("Sự kiện") }
+                                )
+                                NavigationBarItem(
+                                    route == "settings",
+                                    { switch("settings") },
+                                    { Icon(Icons.Default.Settings, null) },
+                                    label = { Text("Cài đặt") }
                                 )
                             }
                         }

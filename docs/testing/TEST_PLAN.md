@@ -44,3 +44,14 @@ Chưa kiểm thử: gọi API thật trên thiết bị, xin quyền GPS thực,
 - `EventsUiTest` (Robolectric + Compose): trạng thái trống và nút thêm; danh sách Sắp tới hiển thị lần kế tiếp và mở chi tiết; chi tiết Đã qua hiển thị ngày gốc, ghi chú, nút Sửa, hộp thoại xác nhận Xóa; biểu mẫu hiển thị lỗi, xem trước ngày dương, tháng nhuận và chuyển sự kiện nhập liệu/lưu/hủy; mục Sự kiện của bạn hiển thị đếm ngược và chọn ngày.
 
 Chưa kiểm thử: nâng cấp Room schema 2→3 trên máy thật, nhập liệu bàn phím số thực tế, xoay màn hình/chữ lớn trong tab Sự kiện, thông báo nhắc sự kiện (mốc sau).
+
+
+## Nhắc lịch — 0.5
+
+- `ReminderPlannerTest`: giờ mặc định 08:00 và ba công tắc tắt mặc định; nhắc trước 1 ngày, đúng ngày trước giờ, đúng ngày sau giờ không còn; khoảng tùy chỉnh 5 ngày và giờ tùy chỉnh; sự kiện lặp bỏ qua lần đã qua giờ và tìm lần kế tiếp; sự kiện không nhắc không sinh alarm; bật mùng 1/rằm/giao thừa sinh đúng ba khóa duy nhất tại 08:00, giao thừa là ngày cuối năm âm lịch, rằm có ngày âm 15; tháng nhuận vẫn có mùng 1; tắt công tắc không sinh dịp; sự kiện/dịp trùng không sinh khóa trùng; mã yêu cầu PendingIntent ổn định và khác nhau.
+- `ReminderSchedulerTest` (Robolectric + Room): lập lịch đọc sự kiện từ Room, tạo đúng một alarm cho mỗi khóa; gọi lại nhiều lần hủy khóa cũ và không nhân bản; bộ lập lịch mới (mô phỏng khởi động lại) đọc Room và tập khóa đã lưu để khôi phục; sửa số ngày nhắc cập nhật giờ kích hoạt; xóa sự kiện hủy nhắc cũ; thiếu quyền báo thức chính xác dùng cờ không chính xác; bật/tắt dịp thêm và hủy đúng alarm.
+- `ReminderNotificationTest` (Robolectric): từ chối quyền thông báo trả false, không đăng, không crash; cấp quyền thì đăng đúng tiêu đề/nội dung vào kênh nhắc.
+- `SettingsUiTest` (Robolectric + Compose): kiểm tra parse giờ/phút hợp lệ và ngoài miền; màn Cài đặt hiển thị 08:00, công tắc và giải thích quyền/báo thức chính xác; trạng thái quyền bị từ chối có nút cấp quyền; hộp thoại đổi giờ gửi đúng giờ/phút; công tắc gửi đúng thay đổi; khi đã cấp quyền hiển thị Đã cấp và ẩn nút xin quyền.
+- `EventsUiTest`/`EventEngineTest`/`EventRoomTest` bổ sung: lựa chọn nhắc và số ngày tùy chỉnh được chuyển đúng, lỗi số ngày hiển thị; Room giữ `reminderDaysBefore` sau đóng/mở lại và cập nhật đúng; kiểm tra validation 0/31 ngày và ánh xạ đúng ngày/1–3 ngày.
+
+Chưa kiểm thử trên thiết bị thật: hộp thoại quyền thông báo Android 13+, quyền báo thức chính xác Android 12+, khởi động lại thật, đổi giờ/múi giờ thật, tối ưu pin theo hãng, thời điểm giao thông báo thực tế và nâng cấp Room schema 3→4 trên máy thật.
