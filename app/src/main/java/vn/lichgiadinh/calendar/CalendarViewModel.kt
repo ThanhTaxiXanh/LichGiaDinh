@@ -47,6 +47,8 @@ class CalendarViewModel(
     private fun minute() = LocalDateTime.now(repository.clock).truncatedTo(ChronoUnit.MINUTES)
     private var observed = minute()
     private var selection = observed.toLocalDate().inRange()
+    private var pendingOpen: LocalDate? = null
+    private var ready = false
     private var render: Job? = null
     private var write: Job? = null
 
@@ -87,8 +89,11 @@ class CalendarViewModel(
             }
             val today = observed.toLocalDate().inRange()
             val restored = saved.get<Long>("day") ?: repository.restore(today)
-            selection = restored?.takeIf { it in firstDay.toEpochDay()..lastDay.toEpochDay() }
+            val widgetDay = pendingOpen
+            pendingOpen = null
+            selection = widgetDay ?: restored?.takeIf { it in firstDay.toEpochDay()..lastDay.toEpochDay() }
                 ?.let(LocalDate::ofEpochDay) ?: today
+            ready = true
             show()
             while (isActive) {
                 refresh()
@@ -128,6 +133,15 @@ class CalendarViewModel(
     }
 
     fun returnToday() = select(minute().toLocalDate())
+
+    fun openExternal(day: LocalDate) {
+        val target = day.inRange()
+        if (ready) {
+            select(target)
+        } else {
+            pendingOpen = target
+        }
+    }
 
     fun step(days: Long) = select(selection.plusDays(days))
 

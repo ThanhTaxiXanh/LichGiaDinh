@@ -122,7 +122,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
     val versionName = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "0.8.0"
+        }.getOrNull() ?: "0.9.0"
     }
     var showTimeDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }

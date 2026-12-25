@@ -1,5 +1,15 @@
 <resources>
     <string name="app_name">Lịch Gia Đình</string>
+    <string name="widget_label">Lịch Gia Đình</string>
+    <string name="widget_description">Ngày dương, ngày âm, Can Chi, ngày lễ và sự kiện sắp tới</string>
+    <string name="widget_default_weekday">Thứ Tư</string>
+    <string name="widget_default_solar">29/01/2025</string>
+    <string name="widget_default_lunar">Âm lịch: Ngày 1 tháng 1 năm Ất Tỵ</string>
+    <string name="widget_default_canchi">Can Chi: Ngày Mậu Tuất · Tháng Đinh Sửu · Năm Giáp Thìn</string>
+    <string name="widget_occasion">Dịp: Tết Nguyên đán</string>
+    <string name="widget_events_title">Sự kiện sắp tới</string>
+    <string name="widget_events_empty">Chưa có sự kiện sắp tới</string>
+    <string name="widget_event_sample">01/01 · Sự kiện</string>
     <style name="Theme.Calendar" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F4F8F6</item>
         <item name="android:colorAccent">#00695B</item>

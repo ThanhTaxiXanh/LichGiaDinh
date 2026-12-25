@@ -9,12 +9,15 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import vn.lichgiadinh.calendar.events.EventViewModel
 import vn.lichgiadinh.calendar.prayers.PrayerViewModel
 import vn.lichgiadinh.calendar.settings.SettingsViewModel
 import vn.lichgiadinh.calendar.weather.WeatherViewModel
+import vn.lichgiadinh.calendar.widget.ACTION_OPEN_DAY
+import vn.lichgiadinh.calendar.widget.EXTRA_DAY_EPOCH
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<CalendarViewModel> {
@@ -34,7 +37,11 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val app = this@MainActivity.application as CalendarApplication
-                EventViewModel(app.eventRepository, app.reminderScheduler, app.appSettingsStore)
+                EventViewModel(
+                    app.eventRepository,
+                    app.reminderScheduler,
+                    app.appSettingsStore
+                ) { app.widgetUpdater.refresh() }
             }
         }
     }
@@ -48,7 +55,7 @@ class MainActivity : ComponentActivity() {
                     app.appSettingsStore,
                     app.birthProfileStore,
                     app.clock
-                )
+                ) { app.widgetUpdater.refresh() }
             }
         }
     }
@@ -73,12 +80,30 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         model.refresh()
         eventModel.refresh()
+        val app = application as CalendarApplication
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { app.widgetUpdater.refresh() }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleWidgetIntent(intent)
+    }
+
+    private fun handleWidgetIntent(intent: android.content.Intent?) {
+        if (intent?.action != ACTION_OPEN_DAY) return
+        val epoch = intent.getLongExtra(EXTRA_DAY_EPOCH, Long.MIN_VALUE)
+        if (epoch == Long.MIN_VALUE) return
+        runCatching { LocalDate.ofEpochDay(epoch) }.getOrNull()?.let(model::openExternal)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { CalendarApp(model, weatherModel, eventModel, settingsModel, prayerModel) }
+        handleWidgetIntent(intent)
         val app = application as CalendarApplication
         lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -86,6 +111,7 @@ class MainActivity : ComponentActivity() {
             } catch (_: Exception) {
                 // Reminders will be restored again on boot or the next settings/event change.
             }
+            runCatching { app.widgetUpdater.refresh() }
         }
     }
 }

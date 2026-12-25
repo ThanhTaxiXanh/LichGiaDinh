@@ -24,6 +24,8 @@ import vn.lichgiadinh.calendar.weather.AndroidLocationProvider
 import vn.lichgiadinh.calendar.weather.LocationProvider
 import vn.lichgiadinh.calendar.weather.OpenMeteoRemote
 import vn.lichgiadinh.calendar.weather.WeatherRepository
+import vn.lichgiadinh.calendar.widget.AndroidWidgetUpdater
+import vn.lichgiadinh.calendar.widget.WidgetUpdater
 
 class CalendarApplication : Application() {
     val clock = ZoneAwareClock()
@@ -51,6 +53,10 @@ class CalendarApplication : Application() {
 
     val prayerStore: PrayerStore by lazy {
         DataStorePrayerStore(prayerDataStore)
+    }
+
+    val widgetUpdater: WidgetUpdater by lazy {
+        AndroidWidgetUpdater(this)
     }
 
     val reminderSettingsStore: ReminderSettingsStore by lazy {

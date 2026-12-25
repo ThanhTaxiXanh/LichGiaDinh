@@ -30,3 +30,7 @@ DataStore riêng `birth` lưu `birth_kind` (`solar` hoặc `lunar`), `birth_sola
 ## Thông tin khấn — DataStore `prayer`
 
 DataStore riêng `prayer` lưu hai khóa chuỗi `host_name` (tên chủ lễ/người khấn) và `address` (địa chỉ địa phương), cắt khoảng trắng khi ghi; thiếu khóa thì rỗng. Nội dung tám bài khấn được đóng gói có cấu trúc trong mã nguồn (`PrayerLibrary`), không lưu DB; câu xưng danh được ghép lại mỗi lần hiển thị từ hồ sơ và ngày chọn nên không lưu bản đã điền. Không gửi dữ liệu khấn ra mạng, không sao lưu đám mây; Room vẫn schema 4.
+
+## Widget màn hình chính — 0.9
+
+Widget không có bảng hay tập tin lưu trữ riêng: mỗi lần cập nhật, provider đọc lại DataStore `settings` (bảng màu, chế độ, múi giờ, kiểu tháng âm), danh mục ngày lễ và `events` từ Room rồi dựng lại `RemoteViews`. Vì vậy sửa sự kiện hoặc đổi cài đặt có hiệu lực ngay sau khi widget được làm mới, không cần migration hay đồng bộ dữ liệu; Room vẫn schema 4. Trạng thái kích thước do launcher quản lý qua `AppWidgetManager` options, không lưu trong ứng dụng.

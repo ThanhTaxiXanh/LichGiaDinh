@@ -78,7 +78,8 @@ data class EventsUiState(
 class EventViewModel(
     private val repository: EventRepository,
     private val reminders: ReminderScheduler = ReminderScheduler.NoOp,
-    private val appSettingsStore: AppSettingsStore? = null
+    private val appSettingsStore: AppSettingsStore? = null,
+    private val onWidgetRefresh: () -> Unit = {}
 ) : ViewModel() {
     private val current = MutableStateFlow(EventsUiState())
     val state = current.asStateFlow()
@@ -234,6 +235,7 @@ class EventViewModel(
             try {
                 repository.save(event)
                 val remindersOk = refreshReminders()
+                runCatching { onWidgetRefresh() }
                 val today = repository.today()
                 val base = EventEngine.baseSolarDate(event)
                 val targetTab = if (
@@ -275,6 +277,7 @@ class EventViewModel(
             try {
                 repository.delete(eventId)
                 val remindersOk = refreshReminders()
+                runCatching { onWidgetRefresh() }
                 current.update {
                     it.copy(
                         detail = null,

@@ -38,7 +38,8 @@ class SettingsViewModel(
     private val scheduler: ReminderScheduler,
     private val appSettingsStore: AppSettingsStore,
     private val birthProfileStore: BirthProfileStore,
-    private val clock: ZoneAwareClock? = null
+    private val clock: ZoneAwareClock? = null,
+    private val onWidgetRefresh: () -> Unit = {}
 ) : ViewModel() {
     private val current = MutableStateFlow(SettingsUiState())
     val state = current.asStateFlow()
@@ -186,6 +187,7 @@ class SettingsViewModel(
                 val zone = if (value == CalendarTimezone.SYSTEM) ZoneId.systemDefault() else ZoneId.of(value.id)
                 clock?.setZone(zone)
                 scheduler.rescheduleAll()
+                runCatching { onWidgetRefresh() }
                 val reading = current.value.birthProfile?.let { AstrologyEngine.read(it, today()) }
                 current.update { it.copy(message = null, birthReading = reading) }
             } catch (cancelled: CancellationException) {
@@ -214,6 +216,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             try {
                 action()
+                runCatching { onWidgetRefresh() }
                 current.update { it.copy(message = null) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
