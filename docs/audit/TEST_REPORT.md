@@ -2,20 +2,20 @@
 
 - Ngày kiểm tra: 2026-12-25/26 (giờ Việt Nam)
 - Nhánh: `ai/audit-remediation`
-- Commit được kiểm chứng: `c251bac61c22c1ddeb4c080b30c8cdf4ab851a0b` (PR #1)
+- Commit được kiểm chứng cuối: `f9f5a75ad74446b237368436462e7d7311363a01` (PR #1; code app/test giống `c251bac`, chỉ thêm sửa concurrency cho Android CI)
 - Commit nền: `47e946c` (`main`)
 
 ## 1. Kết quả GitHub Actions
 
 | Workflow / job | Commit | Kết quả | Bằng chứng |
 |----------------|--------|---------|------------|
-| Security Audit (`audit`) | `c251bac` | Đạt (pass) | [Security Audit run 51875204784](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204784) ([job 160381433094](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204784/job/160381433094)); lần chạy trước trên `ac8aa30` pass ở [run 51874812708](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51874812708) |
-| Android CI (`verify / debug`) | `c251bac` | Đạt: compile Kotlin, unit tests, Android Lint, assembleDebug, apksigner verify, package/activity/version | [Android CI #32](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793) ([job 160381433518](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/job/160381433518)) |
-| Android CI (`instrumented / instrumented (33)`) | `c251bac` | Đạt: `InternalFlowTest` trên emulator Android API 33 (chế độ máy bay) | [job 160382349011](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/job/160382349011) |
-| Android CI (`instrumented / instrumented (34)`) | `c251bac` | Đạt: `InternalFlowTest` trên emulator Android API 34 (chế độ máy bay) | [job 160382348982](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/job/160382348982) |
+| Security Audit (`audit`) | `f9f5a75` | Đạt (pass) | [Security Audit run 51876741107](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741107) ([job 160386335058](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741107/job/160386335058)) |
+| Android CI (`verify / debug`) | `f9f5a75` | Đạt: compile Kotlin, unit tests, Android Lint, assembleDebug, apksigner verify, package/activity/version | [Android CI #34](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071) ([job 160386339340](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/job/160386339340)) |
+| Android CI (`instrumented / instrumented (33)`) | `f9f5a75` | Đạt: `InternalFlowTest` trên emulator Android API 33 (chế độ máy bay) | [job 160387383713](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/job/160387383713) |
+| Android CI (`instrumented / instrumented (34)`) | `f9f5a75` | Đạt: `InternalFlowTest` trên emulator Android API 34 (chế độ máy bay) | [job 160387383678](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/job/160387383678) |
 | Release Build (`release.yml`) | chưa chạy sau sửa đổi | Chưa chạy trong audit; nhánh release cần 4 GitHub Secrets chưa cấu hình | — |
 
-Run Android CI #32 kết thúc thành công, tổng thời gian 7m26s, gồm đủ 3 job (`verify / debug`, `instrumented (33)`, `instrumented (34)`) và 6 artifact.
+Run Android CI #34 kết thúc thành công, tổng thời gian 7m18s, gồm đủ 3 job (`verify / debug`, `instrumented (33)`, `instrumented (34)`) và 6 artifact. Commit trước đó `c251bac` cũng đạt cùng bộ kiểm thử trên [Android CI #32](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793).
 
 ### 1.1 Kiểm thử trên emulator
 
@@ -24,18 +24,18 @@ Run Android CI #32 kết thúc thành công, tổng thời gian 7m26s, gồm đ�
 - Kết quả: job API 33 và API 34 đều `success` (exit code 0 của `connectedDebugAndroidTest`), có báo cáo XML/HTML, logcat, ảnh chụp và APK đã kiểm thử.
 - Lưu ý: đây là **emulator**, không phải thiết bị thật Xiaomi/Redmi/POCO Android 13. Không kiểm tra quyền thông báo/báo thức chính xác thật, reboot thật, Doze/MIUI, widget trên launcher, cập nhật trong app.
 
-Artifact emulator:
+Artifact emulator (run `f9f5a75`):
 
 | Artifact | API | Kích thước ZIP | SHA-256 ZIP | Liên kết |
 |----------|-----|----------------|-------------|----------|
-| LichGiaDinh-internal-tested-api33 | 33 | 11.375.271 byte | `4544263955fe0ef3bfb8a0a57dc7326d42df03935ba92ddb31d02748b20c78a2` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17883298312) |
-| android-instrumented-reports-api33 | 33 | 12.429.625 byte | `ae3e5efa18755b4ebb01451363b35c379def44356ced86714a34705c9c1696bb` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17883762046) |
-| LichGiaDinh-internal-tested-api34 | 34 | 11.375.276 byte | `3fb7ca22811693df3d688e12942fd0d10757ce266169ee2367015f04c77e4201` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17884005221) |
-| android-instrumented-reports-api34 | 34 | 12.638.956 byte | `6085310ae81cc72bedd719957bb3d764ad0846f928cac99ba4002fe34eeaee8e` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17883651955) |
+| LichGiaDinh-internal-tested-api33 | 33 | 11.375.276 byte | `cdad749329915101d1acf49e782e2f3f6fd82d9087c7bcc7242ea6af983976ab` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17883909033) |
+| android-instrumented-reports-api33 | 33 | 12.341.979 byte | `a67e65437ecd1b50608c128f012c67f0b0691d7e506f7cbdb56ff7ebbd89c603` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17884023809) |
+| LichGiaDinh-internal-tested-api34 | 34 | 11.375.269 byte | `911dbd0c87dc6a4f1c60e66ce0bd41d3ee875d102d81bb785f35dca907db6fa0` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17883688488) |
+| android-instrumented-reports-api34 | 34 | 12.556.639 byte | `dde04e5d74e43633e77441353cfcedccfc70222c36c262a7a4c7f0fcc996897f` | [tải](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17883798515) |
 
 ## 2. Kết quả kiểm thử đơn vị và Robolectric
 
-Từ Summary của [Android CI #32 job verify](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/job/160381433518):
+Từ Summary của [Android CI #34 job verify](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/job/160386339340):
 
 | Module / nhóm | Số ca | Đạt | Thất bại | Bỏ qua | Ghi chú |
 |---------------|-------|-----|----------|--------|---------|
@@ -48,9 +48,9 @@ Lưu ý: các ca Compose UI, Room và Room migration chạy bằng Robolectric t
 
 ### 2.1 Lỗi được phát hiện trong quá trình chạy CI và cách sửa
 
-1. **Lần chạy `ac8aa30`:** `VietnameseCalendarTest.independentVietnameseDates` thất bại ở dòng so khớp. Nguyên nhân: dòng thêm mới cho Tết 2030 ghi `2030-02-03` (ngày Trung Quốc) thay vì `2030-02-02` (Tết Việt Nam UTC+7, năm 2030 là năm lệch ngày). Đã sửa fixture thành `2030-02-02`, ghi chú trong `TEST_PLAN.md`; engine không cần sửa. Xác nhận bằng tính toán độc lập ngoài JUnit (JS) cho cả 47 dòng: 0 lệch; chạy lại CI trên `c251bac`: 9/9 ca engine đạt.
-2. **Lần chạy `8f5e7a8`:** Security Audit thất bại do script tự khớp chính nó (`write-all`/`signing/` nằm trong nội dung workflow audit). Đã sửa biểu thức grep (`permissions:[[:space:]]*write-all`, loại trừ chính file khi kiểm tra tham chiếu signing) và thêm kiểm tra scheme trong `UpdateEngine`; Security Audit đạt trên `c251bac`.
-3. **Lần chạy push nhánh `c251bac` (run 51875200851):** job `verify / debug` (160381420485) thất bại ở unit tests do Robolectric `MavenArtifactFetcher` gặp `IOException` khi đồng thời tải artifact với run PR trùng commit; đây là lỗi môi trường tải mạng, không phải test logic (run PR cùng commit `51875204793` đạt 143/143, và các test liên quan đều đạt). Đã giảm tình trạng chạy trùng bằng cách gom concurrency group của Android CI theo tên nhánh cho cả push và pull request.
+1. **Lần chạy `ac8aa30`:** `VietnameseCalendarTest.independentVietnameseDates` thất bại ở dòng so khớp. Nguyên nhân: dòng thêm mới cho Tết 2030 ghi `2030-02-03` (ngày Trung Quốc) thay vì `2030-02-02` (Tết Việt Nam UTC+7, năm 2030 là năm lệch ngày). Đã sửa fixture thành `2030-02-02`, ghi chú trong `TEST_PLAN.md`; engine không cần sửa. Xác nhận bằng tính toán độc lập ngoài JUnit (JS) cho cả 47 dòng: 0 lệch; chạy lại CI trên `c251bac`/`f9f5a75`: 9/9 ca engine đạt.
+2. **Lần chạy `8f5e7a8`:** Security Audit thất bại do script tự khớp chính nó (`write-all`/`signing/` nằm trong nội dung workflow audit). Đã sửa biểu thức grep (`permissions:[[:space:]]*write-all`, loại trừ chính file khi kiểm tra tham chiếu signing) và thêm kiểm tra scheme trong `UpdateEngine`; Security Audit đạt trên `c251bac` và `f9f5a75`.
+3. **Lần chạy push nhánh `c251bac` (run 51875200851):** job `verify / debug` (160381420485) thất bại ở unit tests do Robolectric `MavenArtifactFetcher` gặp `IOException` khi đồng thời tải artifact với run PR trùng commit; đây là lỗi môi trường tải mạng, không phải test logic (run PR cùng commit `51875204793` đạt 143/143). Đã gom concurrency group của Android CI theo tên nhánh cho cả push và pull request để tránh chạy trùng; commit `f9f5a75` chỉ còn một run xanh (một run trùng bị hủy bởi concurrency).
 
 ## 3. APK debug
 
@@ -58,11 +58,11 @@ Lưu ý: các ca Compose UI, Room và Room migration chạy bằng Robolectric t
 - Package: `vn.lichgiadinh.calendar`
 - Version: `0.11.0` (`versionCode=11`) — không tăng version trong audit
 - Kích thước APK: 11.863.054 byte
-- SHA-256 APK: `7f7ccf3a9f9c110242e3b0823dc012920bb4ce50a8e2d3a23d8787ce4e60176d`
+- SHA-256 APK (run `f9f5a75`): `6c82187ac252608394404945ecb3a1a1c36be10de53b18913a00d6798b1c5692`
 - Launchable activity: `vn.lichgiadinh.calendar.MainActivity`
 - Chữ ký: debug key của runner, đã qua `apksigner verify` (không phải release key)
-- Artifact: [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17883547501) (ZIP 11.375.276 byte, SHA-256 `c84b685fab34de751d157c11fa6a89fe06bc941045b3fda9985113612a9e8171`)
-- Báo cáo kiểm thử/lint: [android-reports](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17883383058) (127.297 byte, SHA-256 `5ba3b1dc8be5c586b3b655e1cb349871cf6ac3b5a1b704fb0821a908ca4e3b7d`)
+- Artifact: [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17882999126) (ZIP 11.375.277 byte, SHA-256 `66155854ac8b7a218c12bada90f0caa14b4eb93f3f32b7ea341a73bbf4d4bc3b`)
+- Báo cáo kiểm thử/lint: [android-reports](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17883737178) (127.272 byte, SHA-256 `2301955c49a4b15b0209dc1e82ebfc832f9e9730c01f602b914e6f5ef54f2962`)
 - Không phải bản release chính thức; chưa ký bằng release key mới; chưa cài thử trên thiết bị thật trong audit này.
 
 ## 4. Kiểm thử chưa chạy / chưa có bằng chứng

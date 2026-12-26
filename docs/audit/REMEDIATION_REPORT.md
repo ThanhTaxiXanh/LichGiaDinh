@@ -45,14 +45,14 @@
 
 ## 3. Kết quả kiểm chứng thực tế
 
-Xem `docs/audit/TEST_REPORT.md` và các run GitHub Actions được liên kết trong đó. Tóm tắt trạng thái thực tế trên commit `c251bac` (PR #1):
+Xem `docs/audit/TEST_REPORT.md` và các run GitHub Actions được liên kết trong đó. Tóm tắt trạng thái thực tế trên commit `f9f5a75` (PR #1; code app/test giống `c251bac`):
 
 - Biên dịch Kotlin: đạt trên CI (compile foundation success).
 - Unit test ba module: đạt **143/143** (calendar-engine 9, astrology-engine 8, app 126 gồm 3 ca migration + 1 ca verifier mới), 0 lỗi, 0 bỏ qua.
 - Android Lint: đạt.
-- APK debug: `LichGiaDinh-debug.apk` 0.11.0 (11), 11.863.054 byte, SHA-256 `7f7ccf3a9f9c110242e3b0823dc012920bb4ce50a8e2d3a23d8787ce4e60176d`; artifact [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204793/artifacts/17883547501).
-- Emulator API 33 và API 34: cả hai job đạt `InternalFlowTest`; artifact APK đã kiểm thử và báo cáo/logcat/ảnh tách theo API (xem `TEST_REPORT.md`).
-- Security Audit: đạt trên [run 51875204784](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204784).
+- APK debug: `LichGiaDinh-debug.apk` 0.11.0 (11), 11.863.054 byte, SHA-256 `6c82187ac252608394404945ecb3a1a1c36be10de53b18913a00d6798b1c5692`; artifact [LichGiaDinh-debug](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071/artifacts/17882999126).
+- Emulator API 33 và API 34: cả hai job đạt `InternalFlowTest` trên [Android CI #34](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741071); artifact APK đã kiểm thử và báo cáo/logcat/ảnh tách theo API (xem `TEST_REPORT.md`).
+- Security Audit: đạt trên [run 51876741107](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51876741107).
 - Chưa chạy: `release.yml` nhánh release có secrets (do chưa có secrets), kiểm thử thiết bị Xiaomi Android 13 thật, kiểm thử cập đè bằng khóa mới/lineage, kiểm thử APK sai chữ ký thật trên emulator/thiết bị.
 
 ## 4. Việc chưa hoàn thành / cần chủ dự án
