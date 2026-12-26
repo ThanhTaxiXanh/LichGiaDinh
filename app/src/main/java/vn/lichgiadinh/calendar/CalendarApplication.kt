@@ -19,6 +19,7 @@ import vn.lichgiadinh.calendar.settings.DataStoreAppSettings
 import vn.lichgiadinh.calendar.settings.DataStoreBirthProfile
 import vn.lichgiadinh.calendar.settings.ZoneAwareClock
 import vn.lichgiadinh.calendar.settings.appSettingsDataStore
+import vn.lichgiadinh.calendar.updates.AndroidApkVerifier
 import vn.lichgiadinh.calendar.updates.AndroidUpdateInstaller
 import vn.lichgiadinh.calendar.updates.OkHttpUpdateRemote
 import vn.lichgiadinh.calendar.updates.UpdateInstaller
@@ -65,7 +66,11 @@ class CalendarApplication : Application() {
     }
 
     val updateRepository: UpdateRepository by lazy {
-        UpdateRepository(this, OkHttpUpdateRemote("LichGiaDinh/0.11.0 (Android)"))
+        UpdateRepository(
+            this,
+            OkHttpUpdateRemote("LichGiaDinh/0.11.0 (Android)"),
+            apkVerifier = AndroidApkVerifier(this)
+        )
     }
 
     val updateInstaller: UpdateInstaller by lazy {
@@ -82,7 +87,11 @@ class CalendarApplication : Application() {
             reminderSettingsStore,
             AndroidAlarmBackend(this),
             clock,
-            { clock.zone }
+            {
+                val zone = appSettingsStore.current().zoneId()
+                clock.setZone(zone)
+                zone
+            }
         )
     }
 

@@ -115,6 +115,38 @@ class UpdateRepositoryTest {
     }
 
     @Test
+    fun downloadRejectsApkRejectedBySignatureVerifier() = runBlocking {
+        val apkBytes = "fake-apk-content".toByteArray()
+        val release = UpdateRelease(
+            tag = "v0.12.0",
+            versionCode = 12,
+            versionName = "0.12.0",
+            apkAsset = "LichViet-release.apk",
+            apkUrl = server.url("/LichViet-release.apk").toString(),
+            manifestUrl = server.url("/update.json").toString(),
+            sha256 = sha(apkBytes),
+            sizeBytes = apkBytes.size.toLong(),
+            notes = ""
+        )
+        server.enqueue(MockResponse().setBody(String(apkBytes)))
+        val repository = UpdateRepository(
+            application,
+            OkHttpUpdateRemote("LichGiaDinh/test (Android)"),
+            latestUrl = server.url("/latest").toString(),
+            apkVerifier = ApkVerifier { _, _ -> "Chữ ký APK cập nhật không khớp với ứng dụng đang cài." }
+        )
+        var rejected: String? = null
+        try {
+            repository.download(release)
+        } catch (error: UpdateVerificationException) {
+            rejected = error.message
+        }
+        assertEquals("Chữ ký APK cập nhật không khớp với ứng dụng đang cài.", rejected)
+        assertFalse(File(repository.updatesDir, "LichViet-release.apk").exists())
+        assertNull(repository.downloadedFile(release))
+    }
+
+    @Test
     fun downloadRejectsWrongHashAndLeavesNoFinalFile() = runBlocking {
         val apkBytes = "real-apk".toByteArray()
         val release = UpdateRelease(

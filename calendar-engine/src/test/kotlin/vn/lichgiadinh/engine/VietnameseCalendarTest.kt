@@ -10,7 +10,7 @@ class VietnameseCalendarTest {
     @Test fun independentVietnameseDates() {
         val rows = checkNotNull(javaClass.getResourceAsStream("/vietnam.csv"))
             .bufferedReader().use { it.readLines().drop(1) }
-        assertEquals(22, rows.size)
+        assertEquals(47, rows.size)
         rows.forEach { row ->
             val (iso, y, m, d, leap) = row.split(',')
             val expected = LunarDate(y.toInt(), m.toInt(), d.toInt(), leap.toBooleanStrict())

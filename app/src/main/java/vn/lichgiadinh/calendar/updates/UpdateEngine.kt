@@ -131,6 +131,8 @@ object UpdateEngine {
         val manifestAsset = latest.assets.firstOrNull { it.name == MANIFEST_ASSET } ?: return null
         val apkAsset = latest.assets.firstOrNull { it.name == manifest.apkAsset } ?: return null
         if (apkAsset.browser_download_url.isBlank()) return null
+        if (!manifest.apkAsset.endsWith(".apk", ignoreCase = true)) return null
+        if (!sameOrigin(apkAsset.browser_download_url, manifestAsset.browser_download_url)) return null
         if (manifest.sizeBytes > 0 && apkAsset.size > 0 && manifest.sizeBytes != apkAsset.size) return null
         val size = if (manifest.sizeBytes > 0) manifest.sizeBytes else apkAsset.size
         if (size > MAX_APK_BYTES) return null
@@ -146,6 +148,16 @@ object UpdateEngine {
             notes = manifest.notes.ifBlank { latest.body }.trim()
         )
     }
+
+    private fun sameOrigin(first: String, second: String): Boolean = runCatching {
+        val a = java.net.URI(first)
+        val b = java.net.URI(second)
+        val scheme = a.scheme?.lowercase()
+        scheme in setOf("https", "http") &&
+            scheme == b.scheme?.lowercase() &&
+            !a.host.isNullOrBlank() &&
+            a.host.equals(b.host, ignoreCase = true)
+    }.getOrDefault(false)
 
     fun sha256Hex(file: File): String? = runCatching {
         val digest = MessageDigest.getInstance("SHA-256")

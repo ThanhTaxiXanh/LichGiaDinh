@@ -82,7 +82,7 @@ class AndroidReminderScheduler(
     private val store: ReminderSettingsStore,
     private val alarms: AlarmBackend,
     private val clock: Clock,
-    private val zoneProvider: () -> ZoneId = { VIETNAM_ZONE }
+    private val zoneProvider: suspend () -> ZoneId = { VIETNAM_ZONE }
 ) : ReminderScheduler {
     private val mutex = Mutex()
 

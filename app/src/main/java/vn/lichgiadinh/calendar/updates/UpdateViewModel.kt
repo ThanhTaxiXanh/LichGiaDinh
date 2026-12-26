@@ -174,6 +174,13 @@ class UpdateViewModel(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (error: UpdateVerificationException) {
+                current.update {
+                    it.copy(
+                        downloading = false,
+                        error = error.message ?: "Tệp cập nhật không khớp chữ ký ứng dụng."
+                    )
+                }
             } catch (_: Exception) {
                 current.update {
                     it.copy(
