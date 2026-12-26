@@ -116,7 +116,7 @@ Chưa kiểm thử trên thiết bị thật: thêm widget từ launcher, kéo �
 
 - `CalendarMigrationTest` (Robolectric): tạo database thô schema 1/2/3 rồi mở Room với `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`; xác nhận dữ liệu bảng `holidays`, `weather_cache`, `events` cũ còn nguyên, cột `reminderDaysBefore` được thêm và dùng được.
 - `UpdateRepositoryTest` bổ sung: từ chối và xóa APK khi `ApkVerifier` báo chữ ký không khớp; `UpdateEngineTest` bổ sung: từ chối APK/manifest khác origin hoặc asset không phải `.apk`.
-- `VietnameseCalendarTest` mở rộng bộ ngày Tết độc lập 2000–2030 (47 dòng CSV) và giữ khứ hồi toàn dải 1900–2100.
+- `VietnameseCalendarTest` mở rộng bộ ngày Tết độc lập 2000–2030 (47 dòng CSV; 2030 dùng ngày Tết Việt 02/02/2030, khác Trung Quốc do múi giờ UTC+7) và giữ khứ hồi toàn dải 1900–2100.
 - Workflow `security-audit.yml`: kiểm tra không còn keystore/signing.properties trong repo, không có mẫu mật khẩu hardcoded/private key block, không `write-all`, không tham chiếu khóa công khai cũ, allowlist quyền manifest, receiver nội bộ/FileProvider không export, không URL HTTP cleartext trong mã app.
 - Workflow `android-instrumented-tests.yml`: matrix emulator API 33 và 34, artifact tách theo API.
 - Chưa kiểm thử: hành vi xác minh chữ ký APK thật trên thiết bị/emulator với APK ký đúng/sai, cập nhật đè bằng khóa xoay vòng có lineage, và toàn bộ danh sách thiết bị thật.
