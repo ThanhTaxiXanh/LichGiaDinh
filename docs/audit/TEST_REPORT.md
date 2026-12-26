@@ -50,6 +50,7 @@ Lưu ý: các ca Compose UI, Room và Room migration chạy bằng Robolectric t
 
 1. **Lần chạy `ac8aa30`:** `VietnameseCalendarTest.independentVietnameseDates` thất bại ở dòng so khớp. Nguyên nhân: dòng thêm mới cho Tết 2030 ghi `2030-02-03` (ngày Trung Quốc) thay vì `2030-02-02` (Tết Việt Nam UTC+7, năm 2030 là năm lệch ngày). Đã sửa fixture thành `2030-02-02`, ghi chú trong `TEST_PLAN.md`; engine không cần sửa. Xác nhận bằng tính toán độc lập ngoài JUnit (JS) cho cả 47 dòng: 0 lệch; chạy lại CI trên `c251bac`: 9/9 ca engine đạt.
 2. **Lần chạy `8f5e7a8`:** Security Audit thất bại do script tự khớp chính nó (`write-all`/`signing/` nằm trong nội dung workflow audit). Đã sửa biểu thức grep (`permissions:[[:space:]]*write-all`, loại trừ chính file khi kiểm tra tham chiếu signing) và thêm kiểm tra scheme trong `UpdateEngine`; Security Audit đạt trên `c251bac`.
+3. **Lần chạy push nhánh `c251bac` (run 51875200851):** job `verify / debug` (160381420485) thất bại ở unit tests do Robolectric `MavenArtifactFetcher` gặp `IOException` khi đồng thời tải artifact với run PR trùng commit; đây là lỗi môi trường tải mạng, không phải test logic (run PR cùng commit `51875204793` đạt 143/143, và các test liên quan đều đạt). Đã giảm tình trạng chạy trùng bằng cách gom concurrency group của Android CI theo tên nhánh cho cả push và pull request.
 
 ## 3. APK debug
 
