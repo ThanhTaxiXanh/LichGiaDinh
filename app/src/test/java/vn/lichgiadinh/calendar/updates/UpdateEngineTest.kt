@@ -73,6 +73,16 @@ class UpdateEngineTest {
         assertNull(UpdateEngine.buildRelease(noApk, manifest()))
         val mismatchSize = UpdateEngine.buildRelease(latest(apkSize = 5L), manifest(size = 3L))
         assertNull(mismatchSize)
+        val crossHost = UpdateEngine.buildRelease(
+            latest(apkUrl = "https://other.example.test/LichViet-release.apk"),
+            manifest()
+        )
+        assertNull(crossHost)
+        val badAsset = UpdateEngine.buildRelease(
+            latest(),
+            manifest().replace("LichViet-release.apk", "manifest.json")
+        )
+        assertNull(badAsset)
         val badJson = UpdateEngine.buildRelease("{}", manifest())
         assertNull(badJson)
     }

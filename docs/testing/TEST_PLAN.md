@@ -110,4 +110,13 @@ Chưa kiểm thử trên thiết bị thật: thêm widget từ launcher, kéo �
 - `AppSettingsStoreTest` bổ sung: khóa `auto_update` mặc định false, lưu true và khôi phục sau khi mở lại DataStore.
 - Kiểm thử thủ công cần làm trên máy thật: tạo GitHub Release có `update.json`/`LichViet-release.apk` từ `release.yml`, cài bản release cũ, bấm Kiểm tra cập nhật, tải, xác nhận quyền cài đặt, cài đè giữ dữ liệu; bật Tự động cập nhật, kiểm tra khi mở ứng dụng, báo thức nền/khởi động lại, thông báo và chạm cài đặt; thử mất mạng, tệp sai hash và bản đã mới nhất. Chưa thực hiện trên thiết bị thật.
 
-Đã xác minh trên CI: Release Build #4 (139/139 kiểm thử đơn vị, lint, APK debug, ký release bằng khóa managed, đăng GitHub Release v0.11.0 với APK/AAB/update.json). Chưa kiểm thử: cập nhật thực tế trên điện thoại, quyền cài đặt, thông báo, báo thức nền/khởi động lại và Doze; secrets ký riêng chưa cấu hình (đang dùng khóa managed công khai trong `signing/`).
+Đã xác minh trên CI (trước audit): Release Build #4 (139/139 kiểm thử đơn vị, lint, APK debug, ký release bằng khóa managed, đăng GitHub Release v0.11.0 với APK/AAB/update.json). Chưa kiểm thử: cập nhật thực tế trên điện thoại, quyền cài đặt, thông báo, báo thức nền/khởi động lại và Doze; secrets ký riêng chưa cấu hình (khóa managed công khai trong `signing/` đã bị lộ và bị xóa khỏi cây mã trong audit; cần cấu hình 4 secrets trước khi phát hành release mới).
+
+## Audit và củng cố — nhánh `ai/audit-remediation`
+
+- `CalendarMigrationTest` (Robolectric): tạo database thô schema 1/2/3 rồi mở Room với `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`; xác nhận dữ liệu bảng `holidays`, `weather_cache`, `events` cũ còn nguyên, cột `reminderDaysBefore` được thêm và dùng được.
+- `UpdateRepositoryTest` bổ sung: từ chối và xóa APK khi `ApkVerifier` báo chữ ký không khớp; `UpdateEngineTest` bổ sung: từ chối APK/manifest khác origin hoặc asset không phải `.apk`.
+- `VietnameseCalendarTest` mở rộng bộ ngày Tết độc lập 2000–2030 (47 dòng CSV; 2030 dùng ngày Tết Việt 02/02/2030, khác Trung Quốc do múi giờ UTC+7) và giữ khứ hồi toàn dải 1900–2100.
+- Workflow `security-audit.yml`: kiểm tra không còn keystore/signing.properties trong repo, không có mẫu mật khẩu hardcoded/private key block, không `write-all`, không tham chiếu khóa công khai cũ, allowlist quyền manifest, receiver nội bộ/FileProvider không export, không URL HTTP cleartext trong mã app.
+- Workflow `android-instrumented-tests.yml`: matrix emulator API 33 và 34, artifact tách theo API.
+- Chưa kiểm thử: hành vi xác minh chữ ký APK thật trên thiết bị/emulator với APK ký đúng/sai, cập nhật đè bằng khóa xoay vòng có lineage, và toàn bộ danh sách thiết bị thật.

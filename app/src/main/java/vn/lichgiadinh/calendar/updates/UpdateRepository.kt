@@ -70,10 +70,13 @@ class OkHttpUpdateRemote(
         }
 }
 
+class UpdateVerificationException(message: String) : IOException(message)
+
 class UpdateRepository(
     private val context: Context,
     private val remote: UpdateRemote,
-    private val latestUrl: String = UpdateEngine.LATEST_RELEASE_URL
+    private val latestUrl: String = UpdateEngine.LATEST_RELEASE_URL,
+    private val apkVerifier: ApkVerifier = ApkVerifier.NONE
 ) {
     val updatesDir: File
         get() = File(context.filesDir, "updates").apply { mkdirs() }
@@ -118,7 +121,9 @@ class UpdateRepository(
         if (!file.isFile || file.length() <= 0L) return null
         if (release.sizeBytes > 0 && file.length() != release.sizeBytes) return null
         val hash = UpdateEngine.sha256Hex(file) ?: return null
-        return file.takeIf { hash.equals(release.sha256, ignoreCase = true) }
+        if (!hash.equals(release.sha256, ignoreCase = true)) return null
+        if (apkVerifier.verify(file, release) != null) return null
+        return file
     }
 
     suspend fun download(release: UpdateRelease): File {
@@ -135,6 +140,11 @@ class UpdateRepository(
         if (release.sizeBytes > 0 && target.length() != release.sizeBytes) {
             target.delete()
             throw IOException("Kích thước tệp cập nhật không khớp.")
+        }
+        val rejected = apkVerifier.verify(target, release)
+        if (rejected != null) {
+            target.delete()
+            throw UpdateVerificationException(rejected)
         }
         return target
     }
