@@ -36,4 +36,4 @@
 ## Tài liệu
 
 - Đã cập nhật: README, RELEASE_PROCESS, DEVICE_TEST_GUIDE, TEST_PLAN, ARCHITECTURE, DATABASE, FEATURES, CHANGELOG, thêm `SIGNING_ROTATION` và bộ `docs/audit/`.
-- Còn lại: `UI_SPEC.md`, `PRIVACY.md`, `LICENSES.md`, `ASTROLOGY.md`, `PRAYERS.md` cần rà lại để bỏ từ “khóa ký cố định trong repo” nếu có; (xem lần cập nhật cuối). `PHASE_REPORT.md` cập nhật kết quả audit thực tế.
+- Còn lại: `UI_SPEC.md`, `PRIVACY.md`, `LICENSES.md`, `ASTROLOGY.md`, `PRAYERS.md` đã rà lại; các tài liệu này không còn khẳng định khóa ký nằm trong repository (signing chỉ được mô tả trong audit/signing rotation và lịch sử release). `PHASE_REPORT.md` cập nhật kết quả audit thực tế sau khi CI hoàn tất.

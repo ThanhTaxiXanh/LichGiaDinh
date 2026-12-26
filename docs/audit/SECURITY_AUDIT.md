@@ -75,7 +75,7 @@ Còn lại/giới hạn:
 - `Android CI`/`Android Build`: `contents: read`, không dùng secret, timeout, artifact APK + báo cáo; thêm retry chỉ cho test download transient nhưng vẫn fail nếu test lỗi sau 3 lần.
 - `Android Instrumented Tests`: `contents: read`, matrix API 33/34, artifact riêng theo API, timeout 60 phút.
 - `Release Build`: quyền ghi chỉ ở job release, chỉ publish khi có đủ secrets, có concurrency, timeout 45 phút.
-- `Security Audit` (mới): chạy khi PR/push main, định kỳ tuần và thủ công; `contents: read`; kiểm tra không có signing material, không mật khẩu hardcoded, không private key block, không `write-all`, không tham chiếu `signing/` cũ, allowlist manifest, không HTTP.
+- `Security Audit` (mới): chạy khi PR/push main, định kỳ tuần và thủ công; `contents: read`; kiểm tra không có signing material, không mật khẩu hardcoded, không private key block, không `write-all`, không tham chiếu `signing/` cũ, allowlist manifest, không HTTP. Đã chạy đạt trên [run 51875204784](https://github.com/ThanhTaxiXanh/LichGiaDinh/actions/runs/51875204784) (commit `c251bac`).
 - Chưa bật branch protection, auto-merge; không đăng Google Play.
 
 ## 5. Còn tồn tại (cần chủ dự án)
