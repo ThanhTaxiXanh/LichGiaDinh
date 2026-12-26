@@ -45,11 +45,11 @@ jobs:
           fi
           echo "- OK: no hardcoded signing password or private key block." >> "$GITHUB_STEP_SUMMARY"
 
-          if grep -RIn 'write-all' .github/workflows; then
+          if grep -RInE 'permissions:[[:space:]]*write-all' .github/workflows; then
             echo "::error::Workflow grants write-all permissions."
             exit 1
           fi
-          if grep -RInE "signing/release\.keystore|signing/signing\.properties" .github/workflows; then
+          if grep -RInE --exclude=security-audit.yml 'signing/(release\.keystore|signing\.properties)' .github/workflows; then
             echo "::error::Workflow still references the old public signing files."
             exit 1
           fi

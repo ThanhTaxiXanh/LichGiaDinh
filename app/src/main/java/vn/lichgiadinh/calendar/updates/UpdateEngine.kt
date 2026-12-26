@@ -153,7 +153,7 @@ object UpdateEngine {
         val a = java.net.URI(first)
         val b = java.net.URI(second)
         val scheme = a.scheme?.lowercase()
-        scheme in setOf("https", "http") &&
+        (scheme == "https" || scheme == "http") &&
             scheme == b.scheme?.lowercase() &&
             !a.host.isNullOrBlank() &&
             a.host.equals(b.host, ignoreCase = true)
