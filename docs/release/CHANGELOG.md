@@ -1,5 +1,15 @@
 # Changelog Lịch Gia Đình
 
+## Chưa phát hành — Audit và củng cố bảo mật (nhánh `ai/audit-remediation`)
+
+- Loại khóa ký release công khai khỏi cây mã nguồn (`signing/release.keystore.b64`, `signing/signing.properties`) và bỏ workflow tự sinh khóa; `release.yml` chỉ ký bằng 4 GitHub Actions Secrets, không fallback khóa công khai, không đăng GitHub Release khi thiếu secrets.
+- Thêm xác minh chữ ký, package và versionCode của APK cập nhật so với ứng dụng đang cài (`AndroidApkVerifier`) sau khi kiểm tra SHA-256; kiểm tra APK và manifest cùng origin.
+- Thêm workflow `Security Audit` kiểm tra không còn khóa ký trong repo, mẫu mật khẩu hardcoded, quyền workflow và allowlist quyền Android.
+- Thêm kiểm thử migration Room 1→4, 2→4, 3→4; mở rộng bộ ngày Tết độc lập 2000–2030; kiểm thử từ chối APK sai chữ ký.
+- Sửa múi giờ nhắc lịch sau khi tiến trình khởi động lại: đọc lại múi giờ đã lưu trước khi lập lịch.
+- Kiểm thử instrumented chạy trên emulator API 33 và 34 với artifact tách theo API.
+- Chưa tăng `versionCode`/`versionName` (vẫn 0.11.0/11) vì chưa phát hành bản mới; khóa ký cũ bị lộ và phương án chuyển đổi ghi tại `docs/release/SIGNING_ROTATION.md`.
+
 ## 0.11.0 (11) — Cập nhật trong app và khóa ký release cố định
 
 - Thêm mục Cập nhật ứng dụng trong Cài đặt: kiểm tra bản phát hành mới nhất trên GitHub Releases, tải và xác minh SHA-256 `LichViet-release.apk`, mở trình cài đặt Android để cập nhật thủ công.
